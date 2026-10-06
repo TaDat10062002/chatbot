@@ -1,9 +1,47 @@
-<!-- BEGIN:nextjs-agent-rules -->
+# AGENTS.md
 
-# This is NOT the Next.js you know
+This project uses HeroUI as the primary and exclusive UI component library.
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+Before creating or modifying UI code, read and follow:
 
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+- `.agent/ui-rules.md`
+- `.agent/heroui-components.md`
+- `.agent/component-rules.md`
 
-<!-- END:nextjs-agent-rules -->
+## Core UI Rules
+
+1. Use HeroUI first.
+2. If HeroUI already provides a component for a UI requirement, use that component.
+3. Do not recreate existing HeroUI components using raw HTML, Tailwind CSS, or custom UI primitives.
+4. Do not add another UI component library unless explicitly requested.
+5. Custom business components are allowed, but they must compose HeroUI components whenever possible.
+6. Tailwind CSS should primarily be used for layout, spacing, responsive behavior, sizing, and positioning.
+7. Custom UI primitives are allowed only when HeroUI does not provide the required functionality and the UI cannot reasonably be composed from existing HeroUI components.
+
+## Required Decision Process
+
+Before implementing a UI element:
+
+```text
+Does HeroUI provide it?
+        |
+       Yes
+        |
+Use the HeroUI component
+        |
+       No
+        |
+Can it be composed from HeroUI components?
+        |
+       Yes
+        |
+Compose HeroUI components
+        |
+       No
+        |
+Create a custom implementation
+```
+
+## Default Rule
+
+> Prefer HeroUI. Reuse HeroUI. Compose HeroUI. Custom UI primitives are the last resort.

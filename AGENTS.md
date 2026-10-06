@@ -45,3 +45,7 @@ Create a custom implementation
 ## Default Rule
 
 > Prefer HeroUI. Reuse HeroUI. Compose HeroUI. Custom UI primitives are the last resort.
+
+## Planning Before Implementation
+
+For architecture, refactoring, or implementation suggestions, provide a proposed plan and wait for the user's explicit approval before modifying files. Do not implement based solely on a question asking whether an approach should be used.

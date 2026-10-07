@@ -1,9 +1,12 @@
 "use client";
 
 import { useSideBar } from "@/src/context/sidebar";
+import { useChat } from "@/src/features/chat/hook/use-chat";
+import { useAppSelector } from "@/src/redux/hook";
 import { Button } from "@heroui/react";
 import { PanelLeft, SquarePen } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 interface ChatHistory {
@@ -47,16 +50,23 @@ function useIsOverflowing() {
   return { isOverflowing, titleRef };
 }
 
-function ChatHistoryItem({ title }: { title: string }) {
-  const { isOverflowing, titleRef } = useIsOverflowing();
+interface ChatHistoryItemProps {
+  id: string;
+  title: string;
+}
 
+function ChatHistoryItem({ id, title }: ChatHistoryItemProps) {
+  const { isOverflowing, titleRef } = useIsOverflowing();
+  const { activeConversationId, handleSelect } = useChat();
   return (
     <Button
       variant="ghost"
       fullWidth
-      className="group justify-start overflow-hidden rounded-md p-2 text-sm font-normal text-foreground"
+      className={`
+        ${activeConversationId === id && "bg-zinc-200"}
+        group justify-start overflow-hidden rounded-md p-2 text-sm font-normal text-foreground border-none ring-0`}
       aria-label={title}
-      onPress={() => undefined}
+      onPress={() => handleSelect({ id })}
     >
       <span
         ref={titleRef}
@@ -80,7 +90,9 @@ export function ChatSidebarContent({
   showCollapseButton = false,
 }: ChatSidebarContentProps) {
   const { open, toggle } = useSideBar();
+  const { conversations, handleCreate } = useChat();
 
+  console.log(conversations);
   return (
     <div className="flex h-full flex-col sm:p-5">
       <div className="flex items-center justify-between gap-2">
@@ -110,7 +122,7 @@ export function ChatSidebarContent({
         <Button
           variant="ghost"
           className="flex justify-start rounded-md p-2 font-normal"
-          onPress={() => undefined}
+          onPress={handleCreate}
           fullWidth
         >
           <SquarePen />
@@ -120,10 +132,10 @@ export function ChatSidebarContent({
           Gần đây
         </p>
         <ul className="space-y-1">
-          {chatHistory.length > 0 ? (
-            chatHistory.map((chat) => (
+          {conversations.length > 0 ? (
+            conversations.map((chat) => (
               <li key={chat.id}>
-                <ChatHistoryItem title={chat.title} />
+                <ChatHistoryItem id={chat.id} title={chat.title} />
               </li>
             ))
           ) : (

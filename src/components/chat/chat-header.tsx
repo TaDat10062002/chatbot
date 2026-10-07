@@ -6,7 +6,7 @@ import MobileChatSidebar from "../layout/mobile-chat-sidebar";
 import { useSideBar } from "@/src/context/sidebar";
 import useIsMobile from "@/src/hook/useIsMobile";
 
-export default function ChatHeader() {
+export default function ChatHeader({ title }: { title?: string }) {
   const { open, toggle } = useSideBar();
   const isMobile = useIsMobile();
 
@@ -28,7 +28,7 @@ export default function ChatHeader() {
           </Button>
         )}
       </div>
-      <p className="text-sm font-medium text-foreground">Cuộc trò chuyện mới</p>
+      <p className="text-sm font-medium text-foreground">{title}</p>
     </header>
   );
 }

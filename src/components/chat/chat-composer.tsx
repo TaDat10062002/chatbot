@@ -1,31 +1,29 @@
 "use client";
 
+import { useChat } from "@/src/features/chat/hook/use-chat";
 import { Button, Input, TextArea } from "@heroui/react";
 import { ArrowUp } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
-interface ChatComposerProps {
-  hasConversation: boolean;
-  onMessageSent: () => void;
-}
-
-export default function ChatComposer({
-  hasConversation,
-  onMessageSent,
-}: ChatComposerProps) {
+export default function ChatComposer() {
   const [message, setMessage] = useState("");
+  const { activeConversationId, handleSend } = useChat();
 
   function handleSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-    if (!message.trim()) return;
+    try {
+      if (!message.trim()) return;
+      handleSend(message);
+    } finally {
+      setMessage("");
+    }
 
     setMessage("");
-    onMessageSent();
   }
 
   return (
     <form onSubmit={handleSubmit} className="mx-auto w-full max-w-2xl">
-      {hasConversation ? (
+      {activeConversationId ? (
         <div className="overflow-hidden rounded-3xl border border-default-200 bg-surface shadow-surface">
           <TextArea
             aria-label="Nội dung tin nhắn"

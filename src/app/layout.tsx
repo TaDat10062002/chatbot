@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import ThemeProvider, { type Theme } from "../context/theme";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -22,21 +20,13 @@ export const metadata: Metadata = {
 export default async function RootLayout({
   children,
 }: LayoutProps<"/">): Promise<React.ReactNode> {
-  const cookieStore = await cookies();
-  const savedTheme = cookieStore.get("chatbot-theme")?.value;
-  const hasSavedTheme = savedTheme === "light" || savedTheme === "dark";
-  const theme: Theme = savedTheme === "dark" ? "dark" : "light";
-
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased${theme === "dark" ? " dark" : ""}`}
-      style={{ colorScheme: theme }}
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-background text-foreground">
-        <ThemeProvider initialTheme={theme} hasSavedTheme={hasSavedTheme}>
-          {children}
-        </ThemeProvider>
+        {children}
       </body>
     </html>
   );

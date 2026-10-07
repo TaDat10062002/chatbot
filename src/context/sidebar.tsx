@@ -19,8 +19,8 @@ export default function SideBarProvider({
 }) {
   const [open, setOpen] = useState<boolean>(true);
 
-  const toggle = () => {
-    setOpen(!open);
+  const toggle = (): void => {
+    setOpen((isOpen) => !isOpen);
   };
 
   return (

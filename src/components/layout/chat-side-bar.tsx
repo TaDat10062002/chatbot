@@ -72,8 +72,76 @@ function ChatHistoryItem({ title }: { title: string }) {
   );
 }
 
-export default function ChatSideBar() {
+interface ChatSidebarContentProps {
+  showCollapseButton?: boolean;
+}
+
+export function ChatSidebarContent({
+  showCollapseButton = false,
+}: ChatSidebarContentProps) {
   const { open, toggle } = useSideBar();
+
+  return (
+    <div className="flex h-full flex-col sm:p-5">
+      <div className="flex items-center justify-between gap-2">
+        <Link
+          className="mx-2 text-lg font-semibold tracking-tight text-foreground transition-colors hover:text-muted"
+          href={"/"}
+        >
+          AI <span className="font-normal text-muted">Assistant</span>
+        </Link>
+
+        {showCollapseButton && open && (
+          <Button
+            isIconOnly
+            aria-label="Thu gọn thanh bên"
+            size="sm"
+            variant="tertiary"
+            onPress={toggle}
+          >
+            <PanelLeft />
+          </Button>
+        )}
+      </div>
+      <nav
+        className="mt-6 min-h-0 flex-1 overflow-y-auto"
+        aria-label="Lịch sử chat"
+      >
+        <Button
+          variant="ghost"
+          className="flex justify-start rounded-md p-2 font-normal"
+          onPress={() => undefined}
+          fullWidth
+        >
+          <SquarePen />
+          Chat mới
+        </Button>
+        <p className="mt-2 px-2 pb-2 text-sm font-medium capitalize tracking-wider text-muted">
+          Gần đây
+        </p>
+        <ul className="space-y-1">
+          {chatHistory.length > 0 ? (
+            chatHistory.map((chat) => (
+              <li key={chat.id}>
+                <ChatHistoryItem title={chat.title} />
+              </li>
+            ))
+          ) : (
+            <span className="pl-2 text-sm font-normal text-muted">
+              Không có hội thoại nào
+            </span>
+          )}
+        </ul>
+      </nav>
+      <p className="px-2 pt-3 text-xs text-default-400">
+        Lịch sử được lưu trên thiết bị này.
+      </p>
+    </div>
+  );
+}
+
+export default function DesktopChatSidebar() {
+  const { open } = useSideBar();
 
   return (
     <aside
@@ -81,61 +149,7 @@ export default function ChatSideBar() {
       className={`hidden shrink-0 overflow-hidden border-r border-default-200 bg-background transition-[width] duration-200 ease-out md:block ${open ? "w-80" : "w-0 border-r-0"}`}
     >
       <div className="h-full w-80 shrink-0">
-        <div className="flex h-full flex-col p-2">
-          <div className="flex items-center justify-between gap-2">
-            <Link
-              className="mx-2 text-lg font-semibold tracking-tight text-foreground transition-colors hover:text-muted"
-              href={"/"}
-            >
-              AI <span className="font-normal text-muted">Assistant</span>
-            </Link>
-
-            {open && (
-              <Button
-                isIconOnly
-                aria-label="Thu gọn thanh bên"
-                size="sm"
-                variant="tertiary"
-                onPress={toggle}
-              >
-                <PanelLeft />
-              </Button>
-            )}
-          </div>
-          <nav
-            className="mt-6 min-h-0 flex-1 overflow-y-auto"
-            aria-label="Lịch sử chat"
-          >
-            <Button
-              variant="ghost"
-              className="flex justify-start rounded-md p-2 font-normal"
-              onPress={() => undefined}
-              fullWidth
-            >
-              <SquarePen />
-              Chat mới
-            </Button>
-            <p className="mt-2 px-2 pb-2 text-sm font-medium capitalize tracking-wider text-muted">
-              Gần đây
-            </p>
-            <ul className="space-y-1">
-              {chatHistory.length > 0 ? (
-                chatHistory.map((chat) => (
-                  <li key={chat.id}>
-                    <ChatHistoryItem title={chat.title} />
-                  </li>
-                ))
-              ) : (
-                <span className="pl-2 text-sm font-normal text-muted">
-                  Không có hội thoại nào
-                </span>
-              )}
-            </ul>
-          </nav>
-          <p className="px-2 pt-3 text-xs text-default-400">
-            Lịch sử được lưu trên thiết bị này.
-          </p>
-        </div>
+        <ChatSidebarContent showCollapseButton />
       </div>
     </aside>
   );

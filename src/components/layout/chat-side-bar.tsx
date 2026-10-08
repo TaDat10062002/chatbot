@@ -92,7 +92,6 @@ export function ChatSidebarContent({
   const { open, toggle } = useSideBar();
   const { conversations, handleCreate } = useChat();
 
-  console.log(conversations);
   return (
     <div className="flex h-full flex-col sm:p-5">
       <div className="flex items-center justify-between gap-2">

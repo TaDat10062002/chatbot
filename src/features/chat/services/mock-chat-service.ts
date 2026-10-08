@@ -1,7 +1,7 @@
 interface MockChatRequest {
   id: string;
   conversationId: string;
-  content: string;
+  content?: string;
   shouldFail?: boolean;
 }
 
@@ -9,7 +9,7 @@ interface MockChatResponse {
   id: string;
   conversationId: string;
   content: string;
-  role: "ai";
+  role: "assistant";
   createdAt: string;
 }
 
@@ -33,7 +33,12 @@ export async function mockChatService({
     id,
     conversationId,
     content: `Đây là phản hồi giả lập cho câu hỏi: "${content}"`,
-    role: "ai",
-    createdAt: Date.now().toString(),
+    role: "assistant",
+    createdAt: timestamp(),
   };
+}
+
+function timestamp() {
+  const date = new Date(Date.now());
+  return date.toISOString();
 }

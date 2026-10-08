@@ -21,13 +21,10 @@ const chatSlice = createSlice({
   name: "chat",
   initialState,
   reducers: {
-    create_conversation: (
-      state: ConversationState,
-      action: PayloadAction<void>,
-    ) => {
+    create_conversation: (state: ConversationState) => {
       return {
         ...state,
-        activeConversationId: action.payload ?? null,
+        activeConversationId: null,
       };
     },
     select_conversation: (
@@ -35,6 +32,10 @@ const chatSlice = createSlice({
       action: PayloadAction<{ id: string }>,
     ) => {
       const { id } = action.payload;
+
+      if (!id) {
+        return state;
+      }
 
       return {
         ...state,
@@ -105,16 +106,47 @@ const chatSlice = createSlice({
               }
             : conversation,
         ),
-        activeConversationId: response.conversationId,
       };
+    },
+    response_error: (
+      state: ConversationState,
+      action: PayloadAction<{ conversationId: string; error: string }>,
+    ) => {
+      const { conversationId, error } = action.payload;
+
+      const conversation = state.conversations.find(
+        (item) => item.id === conversationId,
+      );
+
+      if (conversation) {
+        conversation.status = "error";
+        conversation.error = error;
+      }
+    },
+    retry_response: (
+      state: ConversationState,
+      action: PayloadAction<{ id: string }>,
+    ) => {
+      const { id } = action.payload;
+
+      const conversation = state.conversations.find(
+        (conversation) => conversation.id === id,
+      );
+
+      if (!conversation) return;
+
+      conversation.status = "loading";
+      conversation.error = null;
     },
   },
 });
 
 export const {
   create_conversation,
-  response_success,
   select_conversation,
   send_message,
+  response_success,
+  response_error,
+  retry_response,
 } = chatSlice.actions;
 export default chatSlice.reducer;

@@ -1,4 +1,4 @@
-type Role = "user" | "ai";
+type Role = "user" | "assistant";
 
 export interface Message {
   id: string;

@@ -9,12 +9,12 @@ export default function MobileChatSidebar() {
     <Drawer>
       <Drawer.Trigger
         aria-label="Mở lịch sử trò chuyện"
-        className="size-9 items-center justify-center rounded-medium text-foreground transition-colors hover:bg-default-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+        className=" md:hidden size-9 items-center justify-center rounded-medium text-foreground transition-colors hover:bg-default-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
       >
         <PanelLeft />
       </Drawer.Trigger>
       <Drawer.Backdrop>
-        <Drawer.Content placement="left" className="w-72 max-w-[85vw] p-0">
+        <Drawer.Content placement="left" className="w-65 max-w-[85vw]">
           <Drawer.Dialog aria-label="Lịch sử trò chuyện" className="h-dvh">
             <ChatSidebarContent />
           </Drawer.Dialog>

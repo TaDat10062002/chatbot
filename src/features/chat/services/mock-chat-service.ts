@@ -1,4 +1,5 @@
 interface MockChatRequest {
+  reqId: string;
   id: string;
   conversationId: string;
   content?: string;
@@ -6,6 +7,7 @@ interface MockChatRequest {
 }
 
 interface MockChatResponse {
+  reqId: string;
   id: string;
   conversationId: string;
   content: string;
@@ -14,6 +16,7 @@ interface MockChatResponse {
 }
 
 export async function mockChatService({
+  reqId,
   id,
   conversationId,
   content,
@@ -21,7 +24,7 @@ export async function mockChatService({
 }: MockChatRequest): Promise<MockChatResponse> {
   // Giả lập thời gian API xử lý
   await new Promise<void>((resolve) => {
-    setTimeout(resolve, 1500);
+    setTimeout(resolve, 1000);
   });
 
   // Chủ động giả lập lỗi để kiểm tra UI
@@ -30,6 +33,7 @@ export async function mockChatService({
   }
 
   return {
+    reqId,
     id,
     conversationId,
     content: `Đây là phản hồi giả lập cho câu hỏi: "${content}"`,

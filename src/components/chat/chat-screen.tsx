@@ -18,7 +18,7 @@ export default function ChatScreen() {
       {activeConversation ? (
         <ActiveConversationPanel
           conversation={activeConversation}
-          onRetry={() => handleRetry({ id: activeConversation.id })}
+          onRetry={handleRetry}
         />
       ) : (
         <NewConversationPanel />

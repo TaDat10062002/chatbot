@@ -10,6 +10,30 @@ type ConversationState = {
 type SendMessagePayload = {
   message: Message;
   title: string;
+  reqId: string;
+};
+
+type AssistantResponse = {
+  reqId: string;
+  id: string;
+  conversationId: string;
+  content: string;
+  role: "assistant";
+  createdAt: string;
+};
+
+type ResponseSuccessPayload = {
+  response: AssistantResponse;
+};
+
+type ResponseErrorPayload = {
+  reqId: string;
+  conversationId: string;
+  error: string;
+};
+
+type SelectConversationPayload = {
+  conversationId: string;
 };
 
 const initialState: ConversationState = {
@@ -21,7 +45,7 @@ const chatSlice = createSlice({
   name: "chat",
   initialState,
   reducers: {
-    create_conversation: (state: ConversationState) => {
+    start_new_conversation: (state: ConversationState) => {
       return {
         ...state,
         activeConversationId: null,
@@ -29,29 +53,40 @@ const chatSlice = createSlice({
     },
     select_conversation: (
       state: ConversationState,
-      action: PayloadAction<{ id: string }>,
+      action: PayloadAction<SelectConversationPayload>,
     ) => {
-      const { id } = action.payload;
+      const { conversationId } = action.payload;
 
-      if (!id) {
+      if (!conversationId) return;
+
+      // kiểm tra nếu có conversation thì mới gán vào activeConversationId
+      // tránh trường hợp không có conversation trong lịch sử
+      const conversation = state.conversations.find(
+        (conversation) => conversation.id === conversationId,
+      );
+
+      if (!conversation) {
         return state;
       }
 
       return {
         ...state,
-        activeConversationId: id,
+        activeConversationId: conversation.id,
       };
     },
     send_message: (
       state: ConversationState,
       action: PayloadAction<SendMessagePayload>,
     ) => {
-      const { message, title } = action.payload;
+      const { reqId, message, title } = action.payload;
 
       // Nếu conversation đã tồn tại, nối tin nhắn mới vào lịch sử hiện có.
       const existingConversation = state.conversations.find(
         (conversation) => conversation.id === message.conversationId,
       );
+
+      // lần lượt từng tin nhắn
+      if (existingConversation?.status === "loading") return;
 
       if (existingConversation) {
         return {
@@ -60,6 +95,7 @@ const chatSlice = createSlice({
             conversation.id === message.conversationId
               ? {
                   ...conversation,
+                  pendingReqId: reqId,
                   messages: [...conversation.messages, message],
                   status: "loading" as const,
                   error: null,
@@ -74,6 +110,7 @@ const chatSlice = createSlice({
       // Nếu chưa có conversation, tin nhắn này là tin nhắn đầu tiên của cuộc trò chuyện mới.
       const conversation: Conversation = {
         id: message.conversationId,
+        pendingReqId: reqId,
         title,
         messages: [message],
         status: "loading",
@@ -90,18 +127,24 @@ const chatSlice = createSlice({
     },
     response_success: (
       state: ConversationState,
-      action: PayloadAction<{ response: Message }>,
+      action: PayloadAction<ResponseSuccessPayload>,
     ) => {
       const { response } = action.payload;
+
+      if (!response) return;
 
       return {
         ...state,
         conversations: state.conversations.map((conversation) =>
-          conversation.id === response.conversationId
+          conversation.id === response.conversationId &&
+          //ngăn chặn response cũ đến trễ
+          conversation.pendingReqId === response.reqId
             ? {
                 ...conversation,
                 messages: [...conversation.messages, response],
+                pendingReqId: null,
                 status: "idle" as const,
+                error: null,
                 updatedAt: response.createdAt,
               }
             : conversation,
@@ -110,24 +153,25 @@ const chatSlice = createSlice({
     },
     response_error: (
       state: ConversationState,
-      action: PayloadAction<{ conversationId: string; error: string }>,
+      action: PayloadAction<ResponseErrorPayload>,
     ) => {
-      const { conversationId, error } = action.payload;
+      const { reqId, conversationId, error } = action.payload;
 
       const conversation = state.conversations.find(
         (item) => item.id === conversationId,
       );
 
-      if (conversation) {
+      if (conversation && conversation.pendingReqId === reqId) {
         conversation.status = "error";
         conversation.error = error;
+        conversation.pendingReqId = null;
       }
     },
     retry_response: (
       state: ConversationState,
-      action: PayloadAction<{ id: string }>,
+      action: PayloadAction<{ reqId: string; id: string }>,
     ) => {
-      const { id } = action.payload;
+      const { reqId, id } = action.payload;
 
       const conversation = state.conversations.find(
         (conversation) => conversation.id === id,
@@ -137,12 +181,13 @@ const chatSlice = createSlice({
 
       conversation.status = "loading";
       conversation.error = null;
+      conversation.pendingReqId = reqId;
     },
   },
 });
 
 export const {
-  create_conversation,
+  start_new_conversation,
   select_conversation,
   send_message,
   response_success,

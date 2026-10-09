@@ -10,6 +10,10 @@ import {
 import { Message } from "../type";
 import { mockChatService } from "../services/mock-chat-service";
 
+const shouldMockFail =
+  process.env.NODE_ENV === "development" &&
+  process.env.NEXT_PUBLIC_MOCK_CHAT_SHOULD_FAIL === "true";
+
 export function useChat() {
   const state = useAppSelector((state) => state.rootReducer.chat);
   const dispatch = useAppDispatch();
@@ -34,7 +38,7 @@ export function useChat() {
         id: crypto.randomUUID(),
         conversationId: conversationId,
         content: message,
-        // shouldFail: true,
+        shouldFail: shouldMockFail,
       });
 
       dispatch(response_success({ response }));
@@ -60,28 +64,31 @@ export function useChat() {
   };
 
   const handleRetry = async (payload: { id: string | null }) => {
+    const conversationIdToRetry = payload.id;
+    const conversation = conversations.find(
+      (item) => item.id === conversationIdToRetry,
+    );
+    const lastPrompt = conversation?.messages.findLast(
+      (message) => message.role === "user",
+    );
+
+    if (!conversationIdToRetry || !conversation || !lastPrompt) {
+      return;
+    }
+
     try {
-      dispatch(retry_response({ id: conversationId }));
-      const conversation = conversations.find(
-        (conversation) => conversation.id === payload.id,
-      );
-      const lastPrompt = conversation?.messages.findLast(
-        (message) => message.role === "user",
-      );
-      if (!conversation || !lastPrompt) {
-        return;
-      }
+      dispatch(retry_response({ id: conversationIdToRetry }));
       const response = await mockChatService({
         id: crypto.randomUUID(),
-        conversationId: conversationId,
+        conversationId: conversationIdToRetry,
         content: lastPrompt.content,
-        // shouldFail: false,
+        shouldFail: shouldMockFail,
       });
       dispatch(response_success({ response }));
     } catch (error) {
       dispatch(
         response_error({
-          conversationId: conversationId,
+          conversationId: conversationIdToRetry,
           error:
             error instanceof Error
               ? error.message

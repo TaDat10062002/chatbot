@@ -1,23 +1,22 @@
-import { useChat } from "@/src/features/chat/hook/use-chat";
 import { Alert, Button } from "@heroui/react";
 import { RotateCcw } from "lucide-react";
 
-export function ChatError() {
-  const { conversations, activeConversationId, handleRetry } = useChat();
-  const activeConversation = conversations.find(
-    (conversation) => conversation.id === activeConversationId,
-  );
+interface ChatErrorProps {
+  error: string;
+  onRetry: () => void;
+}
 
+export default function ChatError({ error, onRetry }: ChatErrorProps) {
   return (
     <Alert color="danger">
       <Alert.Content>
         <Alert.Title>Không thể tạo phản hồi</Alert.Title>
-        <Alert.Description>{activeConversation?.error}</Alert.Description>
+        <Alert.Description>{error}</Alert.Description>
       </Alert.Content>
 
       <Button
         variant="secondary"
-        onClick={() => handleRetry({ id: activeConversationId })}
+        onPress={onRetry}
       >
         <RotateCcw />
         Thử lại

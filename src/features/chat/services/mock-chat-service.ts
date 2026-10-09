@@ -38,7 +38,7 @@ export async function mockChatService({
   };
 }
 
-function timestamp() {
+function timestamp(): string {
   const date = new Date(Date.now());
   return date.toISOString();
 }

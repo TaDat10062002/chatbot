@@ -1,63 +1,65 @@
 "use client";
 
 import { useChat } from "@/src/features/chat/hook/use-chat";
-import { Button, Input, TextArea } from "@heroui/react";
-import { ArrowUp, Square } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { Button, TextArea } from "@heroui/react";
+import { ArrowUp } from "lucide-react";
+import { useState, type FormEvent, type KeyboardEvent } from "react";
 
-export default function ChatComposer({
-  status,
-}: {
+interface ChatComposerProps {
   status: "idle" | "loading" | "error";
-}) {
+}
+
+export default function ChatComposer({ status }: ChatComposerProps) {
   const [message, setMessage] = useState("");
-  const { activeConversationId, handleSend } = useChat();
+  const { handleSend } = useChat();
+  const isDisabled = !message.trim() || status === "loading";
+
+  function sendMessage(): void {
+    if (isDisabled) return;
+
+    void handleSend(message.trim());
+    setMessage("");
+  }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>): void {
     event.preventDefault();
-    try {
-      if (!message.trim()) return;
-      handleSend(message);
-    } finally {
-      setMessage("");
-    }
+    sendMessage();
   }
 
-  const isDisabled = !message.trim();
-
-  const handleOnKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Enter") {
-      if (e.shiftKey) {
-        return;
-      }
-      if (!message.trim()) return;
-      e.preventDefault();
-      handleSend(message);
-      setMessage("");
+  function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>): void {
+    if (
+      event.key !== "Enter" ||
+      event.shiftKey ||
+      event.nativeEvent.isComposing
+    ) {
+      return;
     }
-  };
+
+    event.preventDefault();
+    sendMessage();
+  }
 
   return (
     <form onSubmit={handleSubmit}>
       <div className="overflow-hidden rounded-3xl border border-default-200 bg-surface shadow-surface">
         <TextArea
-          onKeyDown={(e) => handleOnKeyDown(e)}
           aria-label="Nội dung tin nhắn"
-          value={message}
-          onChange={(event) => setMessage(event.target.value)}
-          placeholder="Work with AI"
+          className="field-sizing-content max-h-40 resize-none rounded-none border-0 bg-transparent p-5 shadow-none ring-0 placeholder:text-muted"
           fullWidth
+          onChange={(event) => setMessage(event.target.value)}
+          onKeyDown={handleKeyDown}
+          placeholder="Work with AI"
+          value={message}
           variant="secondary"
-          className={`resize-none field-sizing-content ${activeConversationId ? "max-h-40" : ""}  rounded-none border-0 bg-transparent p-5 shadow-none ring-0 placeholder:text-muted`}
         />
-        <div className="flex items-center justify-end gap-2 px-3 pb-3">
+        <div className="flex items-center justify-end px-3 pb-3">
           <Button
-            type="submit"
-            isIconOnly
             aria-label="Gửi tin nhắn"
-            isDisabled={isDisabled}
-            variant="primary"
             className="size-8 rounded-full"
+            isDisabled={isDisabled}
+            isIconOnly
+            type="submit"
+            variant="primary"
           >
             <ArrowUp />
           </Button>

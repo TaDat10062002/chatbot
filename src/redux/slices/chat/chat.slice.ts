@@ -177,7 +177,8 @@ const chatSlice = createSlice({
         (conversation) => conversation.id === id,
       );
 
-      if (!conversation) return;
+      // tránh nơi khác dispatch action không mong muốn
+      if (!conversation || conversation.status !== "error") return;
 
       conversation.status = "loading";
       conversation.error = null;

@@ -35,7 +35,7 @@ export function useChat() {
         id: crypto.randomUUID(),
         conversationId: conversationId,
         content: message,
-        shouldFail: true,
+        shouldFail: false,
       });
 
       dispatch(response_success({ response }));

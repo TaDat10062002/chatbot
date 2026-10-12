@@ -12,13 +12,16 @@
     "@heroui/react": "^3.2.6",
     "@heroui/styles": "^3.2.6",
     "@reduxjs/toolkit": "^2.13.0",
+    "axios": "^1.20.0",
     "clsx": "^2.1.1",
     "lucide-react": "^1.52.0",
     "next": "16.3.8",
+    "openai": "^7.32.0",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "react-redux": "^9.3.0",
-    "tailwind-merge": "^3.7.0"
+    "tailwind-merge": "^3.7.0",
+    "zod": "^4.6.6"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

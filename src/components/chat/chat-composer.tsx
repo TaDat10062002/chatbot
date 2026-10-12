@@ -14,11 +14,27 @@ export default function ChatComposer({ status }: ChatComposerProps) {
   const { handleSend } = useChat();
   const isDisabled = !message.trim() || status === "loading";
 
-  function sendMessage(): void {
+  async function sendMessage() {
     if (isDisabled) return;
-
     void handleSend(message.trim());
-    setMessage("");
+    try {
+      // const res = await axios.post(
+      //   "/api/chat",
+      //   { message: message.trim() },
+      //   {
+      //     headers: {
+      //       "Content-Type": "application/json",
+      //     },
+      //   },
+      // );
+    } catch (reason) {
+      const message =
+        reason instanceof Error ? reason.message : "Unexpected exception";
+
+      return new Response(message, { status: 500 });
+    } finally {
+      setMessage("");
+    }
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>): void {
@@ -56,7 +72,7 @@ export default function ChatComposer({ status }: ChatComposerProps) {
           <Button
             aria-label="Gửi tin nhắn"
             className="size-8 rounded-full"
-            isDisabled={isDisabled}
+            // isDisabled={isDisabled}
             isIconOnly
             type="submit"
             variant="primary"

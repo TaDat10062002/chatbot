@@ -1,6 +1,7 @@
 import { openAIService } from "@/src/service/openai-service";
 import { chatSchema } from "@/src/validations/chat.schema";
 import { NextResponse } from "next/server";
+import OpenAI from "openai";
 
 export async function POST(request: Request) {
   let body: unknown;
@@ -41,6 +42,56 @@ export async function POST(request: Request) {
     });
   } catch (err) {
     console.error("Chat API error:", err);
+
+    // BẮT LỖI 401 TỪ HÀM 2 CHUYỂN LÊN Ở ĐÂY:
+    if (err instanceof OpenAI.APIError && err.status === 401) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "AI_AUTH_ERROR",
+          // Ẩn lỗi chi tiết với người dùng cuối, chỉ báo lỗi hệ thống chung
+          message:
+            "Hệ thống dịch vụ AI đang gặp sự cố cấu hình. Vui lòng liên hệ Admin.",
+        },
+        { status: 502 }, // Dùng 502 (Bad Gateway) vì lỗi do bên thứ 3 (OpenAI) cấu hình sai
+      );
+    }
+
+    if (err instanceof OpenAI.APIError && err.status === 502) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "AI_PROVIDER_ERROR",
+          message: "Dịch vụ AI đang gặp sự cố kết nối. Vui lòng thử lại sau.",
+        },
+        { status: 502 },
+      );
+    }
+
+    if (err instanceof OpenAI.APIError && err.status === 503) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "AI_RATE_LIMITED",
+          message:
+            "Dịch vụ AI hiện đang quá tải hoặc đang bảo trì. Vui lòng thử lại sau ít phút.",
+        },
+        { status: 503 }, // Trả về đúng HTTP Status 401 cho Client
+      );
+    }
+
+    if (err instanceof OpenAI.APIError && err.status === 504) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "AI_TIMEOUT",
+          message:
+            "Thời gian phản hồi từ dịch vụ AI quá lâu. Vui lòng thử lại hoặc rút ngắn câu hỏi.",
+        },
+        { status: 504 }, // Trả về đúng HTTP Status 401 cho Client
+      );
+    }
+
     return NextResponse.json(
       {
         success: false,

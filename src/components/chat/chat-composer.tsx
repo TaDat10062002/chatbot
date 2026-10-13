@@ -2,6 +2,7 @@
 
 import { useChat } from "@/src/features/chat/hook/use-chat";
 import { Button, TextArea } from "@heroui/react";
+import axios from "axios";
 import { ArrowUp } from "lucide-react";
 import { useState, type FormEvent, type KeyboardEvent } from "react";
 
@@ -18,15 +19,15 @@ export default function ChatComposer({ status }: ChatComposerProps) {
     if (isDisabled) return;
     void handleSend(message.trim());
     try {
-      // const res = await axios.post(
-      //   "/api/chat",
-      //   { message: message.trim() },
-      //   {
-      //     headers: {
-      //       "Content-Type": "application/json",
-      //     },
-      //   },
-      // );
+      const res = await axios.post(
+        "/api/chat",
+        { message: message.trim() },
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        },
+      );
     } catch (reason) {
       const message =
         reason instanceof Error ? reason.message : "Unexpected exception";

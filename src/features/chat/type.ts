@@ -7,11 +7,13 @@ export interface Message {
   createdAt: string;
 }
 
+export type Status = "idle" | "success" | "loading" | "error";
+
 export interface Conversation {
   id: string;
   title: string;
   messages: Message[];
-  status: "idle" | "loading" | "error";
+  status: Status;
   error: string | null;
   createdAt: string;
   updatedAt: string;

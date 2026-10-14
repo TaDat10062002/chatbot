@@ -4,7 +4,7 @@ export const mockConversations: Conversation[] = [
   {
     id: "f47ac10b-58cc-4372-a567-0e02b2c3d479",
     title: "Tổ chức dashboard React",
-    status: "idle",
+    status: "success",
     error: null,
     createdAt: "2026-10-08T09:12:00+07:00",
     updatedAt: "2026-10-08T09:35:00+07:00",
@@ -94,7 +94,7 @@ export const mockConversations: Conversation[] = [
   {
     id: "3b921379-3d23-42d4-a13a-3882798e1b21",
     title: "React Query hay Zustand?",
-    status: "idle",
+    status: "success",
     error: null,
     createdAt: "2026-10-07T15:40:00+07:00",
     updatedAt: "2026-10-07T19:00:00+07:00",

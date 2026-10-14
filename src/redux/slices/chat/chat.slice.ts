@@ -63,12 +63,11 @@ const chatSlice = createSlice({
         (conversation) => conversation.id === conversationId,
       );
 
-      if (!conversation) {
-        return state;
-      }
+      if (!conversation) return;
 
       return {
         ...state,
+        
         activeConversationId: conversation.id,
       };
     },

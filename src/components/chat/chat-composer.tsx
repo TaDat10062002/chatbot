@@ -1,18 +1,33 @@
 "use client";
 
 import { useChat } from "@/src/features/chat/hook/use-chat";
+import { Status } from "@/src/features/chat/type";
 import { Button, TextArea } from "@heroui/react";
 import { ArrowUp } from "lucide-react";
-import { useState, type FormEvent, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+} from "react";
 
 interface ChatComposerProps {
-  status: "idle" | "loading" | "error";
+  status: Status;
 }
 
 export default function ChatComposer({ status }: ChatComposerProps) {
   const [message, setMessage] = useState("");
+  const messageInputRef = useRef<HTMLTextAreaElement>(null);
   const { handleSend } = useChat();
   const isDisabled = !message.trim() || status === "loading";
+
+  // để cho composer lúc nào cũng autofocus
+  useEffect(() => {
+    if (status !== "loading") {
+      messageInputRef.current?.focus();
+    }
+  }, [status]);
 
   async function sendMessage() {
     if (isDisabled) return;
@@ -53,9 +68,11 @@ export default function ChatComposer({ status }: ChatComposerProps) {
           aria-label="Nội dung tin nhắn"
           className="field-sizing-content max-h-40 resize-none rounded-none border-0 bg-transparent p-5 shadow-none ring-0 placeholder:text-muted"
           fullWidth
+          autoFocus
           onChange={(event) => setMessage(event.target.value)}
           onKeyDown={handleKeyDown}
           placeholder="Work with AI"
+          ref={messageInputRef}
           value={message}
           variant="secondary"
         />

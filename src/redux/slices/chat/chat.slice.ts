@@ -112,11 +112,8 @@ const chatSlice = createSlice({
         id: message.conversationId,
         pendingReqId: reqId,
         title,
-        messages: [message],
         status: "loading",
         error: null,
-        createdAt: message.createdAt,
-        updatedAt: message.createdAt,
       };
 
       return {

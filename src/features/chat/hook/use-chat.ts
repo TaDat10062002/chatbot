@@ -1,3 +1,4 @@
+import { useCallback } from "react";
 import { useAppDispatch, useAppSelector } from "@/src/redux/hook";
 import {
   response_error,
@@ -57,9 +58,12 @@ export function useChat() {
     dispatch(start_new_conversation());
   };
 
-  const handleSelect = (payload: { id: string }) => {
-    dispatch(select_conversation({ conversationId: payload.id }));
-  };
+  const handleSelect = useCallback(
+    (payload: { id: string }): void => {
+      dispatch(select_conversation({ conversationId: payload.id }));
+    },
+    [dispatch],
+  );
 
   const handleRetry = async () => {
     const reqId = crypto.randomUUID();

@@ -1,13 +1,17 @@
-import ChatScreen from "../chat/chat-screen";
+import type { ReactNode } from "react";
 import ChatSideBar from "./chat-side-bar";
 import SideBarProvider from "@/src/context/sidebar";
 
-export default function ChatLayout() {
+interface ChatLayoutProps {
+  children: ReactNode;
+}
+
+export default function ChatLayout({ children }: ChatLayoutProps): ReactNode {
   return (
     <div className="flex h-dvh overflow-hidden bg-background">
       <SideBarProvider>
         <ChatSideBar />
-        <ChatScreen />
+        {children}
       </SideBarProvider>
     </div>
   );

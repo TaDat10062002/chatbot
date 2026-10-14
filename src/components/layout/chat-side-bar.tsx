@@ -4,6 +4,7 @@ import { useCallback } from "react";
 import { Button } from "@heroui/react";
 import { PanelLeft, SquarePen } from "lucide-react";
 import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
 import { useSideBar } from "@/src/context/sidebar";
 import { useChat } from "@/src/features/chat/hook/use-chat";
 import ConversationList from "./conversation-list";
@@ -18,16 +19,26 @@ export function ChatSidebarContent({
   showCollapseButton = false,
 }: ChatSidebarContentProps) {
   const { open, toggle } = useSideBar();
+  const params = useParams<{ id?: string }>();
+  const router = useRouter();
   const { activeConversationId, conversations, handleCreate, handleSelect } =
     useChat();
+  const selectedConversationId = params.id ?? activeConversationId;
 
   const handleConversationSelect = useCallback(
     (id: string): void => {
       handleSelect({ id });
+      router.push(`/chat/${id}`);
       onConversationSelect?.();
     },
-    [handleSelect, onConversationSelect],
+    [handleSelect, onConversationSelect, router],
   );
+
+  const handleCreateConversation = useCallback((): void => {
+    handleCreate();
+    router.push("/");
+    onConversationSelect?.();
+  }, [handleCreate, onConversationSelect, router]);
 
   return (
     <div className="flex h-full flex-col sm:p-5">
@@ -59,14 +70,14 @@ export function ChatSidebarContent({
         <Button
           className="flex justify-start rounded-md p-2 font-normal"
           fullWidth
-          onPress={handleCreate}
+          onPress={handleCreateConversation}
           variant="ghost"
         >
           <SquarePen />
           Chat mới
         </Button>
         <ConversationList
-          activeConversationId={activeConversationId}
+          activeConversationId={selectedConversationId}
           conversations={conversations}
           onSelect={handleConversationSelect}
         />

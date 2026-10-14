@@ -43,7 +43,6 @@ export default function ConversationItem({
   title,
 }: ConversationItemProps) {
   const { isOverflowing, titleRef } = useIsOverflowing();
-
   return (
     <Button
       aria-label={title}
@@ -53,7 +52,7 @@ export default function ConversationItem({
       )}
       fullWidth
       onPress={() => onSelect(id)}
-      variant="ghost"
+      variant={isSelected ? "secondary" : "ghost"}
     >
       <span
         ref={titleRef}

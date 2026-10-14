@@ -1,13 +1,23 @@
 import { z } from "zod";
 
-export const chatSchema = z.object({
-  message: z
-    .string({
-      error: "Message phải là chuỗi",
-    })
-    .min(1, "Message không được để trống")
-    .max(2000, "Message không được vượt quá 2000 ký tự")
+// 1. Định nghĩa schema cho một tin nhắn đơn lẻ (item)
+export const messageItemSchema = z.object({
+  role: z.enum(["user", "assistant"]),
+  content: z
+    .string({ error: "Content phải là chuỗi" })
+    .min(1, "Content không được để trống")
+    .max(2000, "Content không được vượt quá 2000 ký tự")
     .trim(),
 });
 
-export type ChatInput = z.infer<typeof chatSchema>;
+// 2. Gom thành schema dạng mảng chứa các tin nhắn
+export const chatArraySchema = z
+  .array(messageItemSchema)
+  .min(1, "Danh sách tin nhắn không được để trống");
+
+export const chatRequestSchema = z.object({
+  messages: chatArraySchema,
+});
+
+// 3. Infer kiểu dữ liệu TypeScript cho mảng này
+export type ChatInput = z.infer<typeof chatArraySchema>;

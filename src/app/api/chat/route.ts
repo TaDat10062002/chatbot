@@ -1,5 +1,5 @@
 import { openAIService } from "@/src/service/openai-service";
-import { chatSchema } from "@/src/validations/chat.schema";
+import { chatRequestSchema } from "@/src/validations/chat.schema";
 import { NextResponse } from "next/server";
 import OpenAI from "openai";
 
@@ -19,7 +19,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const result = chatSchema.safeParse(body);
+  const result = chatRequestSchema.safeParse(body);
 
   if (!result.success) {
     const message = result.error.issues[0]?.message;
@@ -33,8 +33,9 @@ export async function POST(request: Request) {
       { status: 400 },
     );
   }
+
   try {
-    const response = await openAIService(result.data.message);
+    const response = await openAIService(result.data.messages);
 
     return NextResponse.json({
       success: true,

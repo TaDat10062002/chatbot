@@ -1,6 +1,7 @@
 import { mockConversations } from "@/src/features/chat/data/mock-conversation";
 import { Conversation, Message } from "@/src/features/chat/type";
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { error } from "console";
 
 type ConversationState = {
   conversations: Conversation[];

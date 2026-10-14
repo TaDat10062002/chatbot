@@ -9,9 +9,35 @@ import {
   send_message,
   start_new_conversation,
 } from "@/src/redux/slices/chat/chat.slice";
-import { Message } from "../type";
-import { mockChatService } from "../services/mock-chat-service";
+import { Conversation, Message, Role } from "../type";
 import axios from "axios";
+import { contextBuilder } from "@/src/service/context-builder";
+
+export type ChatMessage = {
+  role: Role;
+  content: string;
+};
+
+function getHistoryConversation(
+  conversation: Conversation,
+): ChatMessage[] | null {
+  if (!conversation) return null;
+  return conversation.messages
+    .filter((message) => {
+      const isValidRole =
+        message.role === "user" || message.role === "assistant";
+      // Kiểm tra content tồn tại và không rỗng sau khi trim khoảng trắng
+      const isValidContent =
+        typeof message.content === "string" &&
+        message.content.trim().length > 0;
+
+      return isValidRole && isValidContent;
+    })
+    .map((message) => ({
+      role: message.role,
+      content: message.content,
+    }));
+}
 
 export function useChat() {
   const state = useAppSelector((state) => state.rootReducer.chat);
@@ -19,6 +45,10 @@ export function useChat() {
   const conversations = state.conversations;
   const activeConversationId = state.activeConversationId;
   const conversationId = activeConversationId ?? crypto.randomUUID();
+
+  const conversation = conversations.find(
+    (conversation) => conversation.id === activeConversationId,
+  );
 
   const handleSend = async (message: string) => {
     const now = new Date().toISOString();
@@ -29,12 +59,21 @@ export function useChat() {
       content: message,
       createdAt: now,
     };
+
     try {
       dispatch(send_message({ message: userMessage, title: message }));
 
+      const history = conversation ? getHistoryConversation(conversation) : [];
+
+      const messages = contextBuilder(history, message);
+
       const response = await axios.post(
         "/api/chat",
-        { message: message.trim() },
+        {
+          messages: messages
+            ? messages
+            : [{ role: "user", content: message.trim() }],
+        },
         {
           headers: {
             "Content-Type": "application/json",
@@ -76,8 +115,6 @@ export function useChat() {
   );
 
   const handleRetry = async () => {
-    const reqId = crypto.randomUUID();
-
     const conversation = conversations.find(
       (conversation) => conversation.id === conversationId,
     );

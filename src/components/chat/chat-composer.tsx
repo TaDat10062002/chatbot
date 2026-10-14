@@ -2,7 +2,6 @@
 
 import { useChat } from "@/src/features/chat/hook/use-chat";
 import { Button, TextArea } from "@heroui/react";
-import axios from "axios";
 import { ArrowUp } from "lucide-react";
 import { useState, type FormEvent, type KeyboardEvent } from "react";
 
@@ -64,7 +63,7 @@ export default function ChatComposer({ status }: ChatComposerProps) {
           <Button
             aria-label="Gửi tin nhắn"
             className="size-8 rounded-full"
-            // isDisabled={isDisabled}
+            isDisabled={isDisabled}
             isIconOnly
             type="submit"
             variant="primary"

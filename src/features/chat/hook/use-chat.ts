@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import { useAppDispatch, useAppSelector } from "@/src/redux/hook";
 import {
+  AssistantResponse,
   response_error,
   response_success,
   retry_response,
@@ -10,6 +11,7 @@ import {
 } from "@/src/redux/slices/chat/chat.slice";
 import { Message } from "../type";
 import { mockChatService } from "../services/mock-chat-service";
+import axios from "axios";
 
 export function useChat() {
   const state = useAppSelector((state) => state.rootReducer.chat);
@@ -19,7 +21,6 @@ export function useChat() {
   const conversationId = activeConversationId ?? crypto.randomUUID();
 
   const handleSend = async (message: string) => {
-    const reqId = crypto.randomUUID();
     const now = new Date().toISOString();
     const userMessage: Message = {
       id: crypto.randomUUID(),
@@ -29,21 +30,30 @@ export function useChat() {
       createdAt: now,
     };
     try {
-      dispatch(send_message({ reqId: reqId, message: userMessage, title: message }));
+      dispatch(send_message({ message: userMessage, title: message }));
 
-      const response = await mockChatService({
-        reqId: reqId,
+      const response = await axios.post(
+        "/api/chat",
+        { message: message.trim() },
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        },
+      );
+
+      const payload: AssistantResponse = {
         id: crypto.randomUUID(),
         conversationId: conversationId,
-        content: message,
-        shouldFail: false,
-      });
+        content: response.data.data.answer,
+        role: "assistant",
+        createdAt: now,
+      };
 
-      dispatch(response_success({ response }));
+      dispatch(response_success({ payload }));
     } catch (error) {
       dispatch(
         response_error({
-          reqId: reqId,
           conversationId: conversationId,
           error:
             error instanceof Error
@@ -79,20 +89,31 @@ export function useChat() {
     }
 
     try {
-      dispatch(retry_response({ reqId, id: conversationId }));
-      const response = await mockChatService({
-        reqId,
-        id: crypto.randomUUID(),
-        conversationId,
-        content: lastPrompt.content,
-        shouldFail: false,
-      });
+      const now = new Date().toISOString();
+      dispatch(retry_response({ id: conversationId }));
 
-      dispatch(response_success({ response }));
+      const response = await axios.post(
+        "/api/chat",
+        { message: lastPrompt.content.trim() },
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        },
+      );
+
+      const payload: AssistantResponse = {
+        id: crypto.randomUUID(),
+        conversationId: conversationId,
+        content: response.data.data.answer,
+        role: "assistant",
+        createdAt: now,
+      };
+
+      dispatch(response_success({ payload }));
     } catch (error) {
       dispatch(
         response_error({
-          reqId: reqId,
           conversationId: conversationId,
           error:
             error instanceof Error

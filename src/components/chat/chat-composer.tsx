@@ -17,17 +17,8 @@ export default function ChatComposer({ status }: ChatComposerProps) {
 
   async function sendMessage() {
     if (isDisabled) return;
-    void handleSend(message.trim());
     try {
-      const res = await axios.post(
-        "/api/chat",
-        { message: message.trim() },
-        {
-          headers: {
-            "Content-Type": "application/json",
-          },
-        },
-      );
+      handleSend(message.trim());
     } catch (reason) {
       const message =
         reason instanceof Error ? reason.message : "Unexpected exception";

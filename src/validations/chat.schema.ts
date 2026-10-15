@@ -1,10 +1,11 @@
 import { z } from "zod";
 
 // 1. Định nghĩa schema cho một tin nhắn đơn lẻ (item)
-export const messageItemSchema = z.object({
+export const messageItemSchema = z.strictObject({
   role: z.enum(["user", "assistant"]),
   content: z
     .string({ error: "Content phải là chuỗi" })
+    .trim()
     .min(1, "Content không được để trống")
     .max(2000, "Content không được vượt quá 2000 ký tự")
     .trim(),
@@ -15,7 +16,7 @@ export const chatArraySchema = z
   .array(messageItemSchema)
   .min(1, "Danh sách tin nhắn không được để trống");
 
-export const chatRequestSchema = z.object({
+export const chatRequestSchema = z.strictObject({
   messages: chatArraySchema,
 });
 

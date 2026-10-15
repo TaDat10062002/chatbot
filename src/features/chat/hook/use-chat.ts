@@ -14,29 +14,22 @@ import axios from "axios";
 import { contextBuilder } from "@/src/service/context-builder";
 
 export type ChatMessage = {
+  id: string;
   role: Role;
   content: string;
+  createdAt: string;
 };
 
 function getHistoryConversation(
   conversation: Conversation,
 ): ChatMessage[] | null {
   if (!conversation) return null;
-  return conversation.messages
-    .filter((message) => {
-      const isValidRole =
-        message.role === "user" || message.role === "assistant";
-      // Kiểm tra content tồn tại và không rỗng sau khi trim khoảng trắng
-      const isValidContent =
-        typeof message.content === "string" &&
-        message.content.trim().length > 0;
-
-      return isValidRole && isValidContent;
-    })
-    .map((message) => ({
-      role: message.role,
-      content: message.content,
-    }));
+  return conversation.messages.map((message) => ({
+    id: message.id,
+    role: message.role,
+    content: message.content,
+    createdAt: message.createdAt,
+  }));
 }
 
 export function useChat() {
@@ -50,6 +43,8 @@ export function useChat() {
     (conversation) => conversation.id === activeConversationId,
   );
 
+  const history = conversation ? getHistoryConversation(conversation) : [];
+
   const handleSend = async (message: string) => {
     const now = new Date().toISOString();
     const userMessage: Message = {
@@ -62,17 +57,13 @@ export function useChat() {
 
     try {
       dispatch(send_message({ message: userMessage, title: message }));
+      const messages = contextBuilder(history, userMessage);
 
-      const history = conversation ? getHistoryConversation(conversation) : [];
-
-      const messages = contextBuilder(history, message);
-
+      console.log(messages);
       const response = await axios.post(
         "/api/chat",
         {
-          messages: messages
-            ? messages
-            : [{ role: "user", content: message.trim() }],
+          messages: messages,
         },
         {
           headers: {
@@ -115,23 +106,24 @@ export function useChat() {
   );
 
   const handleRetry = async () => {
-    const conversation = conversations.find(
-      (conversation) => conversation.id === conversationId,
-    );
     const lastPrompt = conversation?.messages.findLast(
       (message) => message.role === "user",
     );
+
     if (!conversation || !lastPrompt) {
       return;
     }
 
+    const messages = contextBuilder(history, lastPrompt);
+
+    console.log(messages);
     try {
       const now = new Date().toISOString();
       dispatch(retry_response({ id: conversationId }));
 
       const response = await axios.post(
         "/api/chat",
-        { message: lastPrompt.content.trim() },
+        { messages: messages },
         {
           headers: {
             "Content-Type": "application/json",

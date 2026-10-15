@@ -12,8 +12,10 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         success: false,
-        error: "INVALID_JSON",
-        message: "JSON không hợp lệ",
+        error: {
+          error: "INVALID_JSON",
+          message: "JSON không hợp lệ",
+        },
       },
       { status: 400 },
     );
@@ -27,8 +29,10 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         success: false,
-        code: "INVALID_INPUT",
-        message: message,
+        error: {
+          code: "INVALID_INPUT",
+          message: message,
+        },
       },
       { status: 400 },
     );
@@ -42,19 +46,45 @@ export async function POST(request: Request) {
       data: response,
     });
   } catch (err) {
-    console.error("Chat API error:", err);
+    if (err instanceof Error && err.message === "EMPTY_MODEL_RESPONSE") {
+      return NextResponse.json(
+        {
+          success: false,
+          error: {
+            code: "EMPTY_MODEL_RESPONSE",
+            message: "AI không trả về nội dung. Vui lòng thử lại.",
+          },
+        },
+        { status: 502 },
+      );
+    }
 
     // BẮT LỖI 401 TỪ HÀM 2 CHUYỂN LÊN Ở ĐÂY:
     if (err instanceof OpenAI.APIError && err.status === 401) {
       return NextResponse.json(
         {
           success: false,
-          error: "AI_AUTH_ERROR",
-          // Ẩn lỗi chi tiết với người dùng cuối, chỉ báo lỗi hệ thống chung
-          message:
-            "Hệ thống dịch vụ AI đang gặp sự cố cấu hình. Vui lòng liên hệ Admin.",
+          error: {
+            code: "AI_AUTH_ERROR",
+            // Ẩn lỗi chi tiết với người dùng cuối, chỉ báo lỗi hệ thống chung
+            message:
+              "Hệ thống dịch vụ AI đang gặp sự cố cấu hình. Vui lòng liên hệ Admin.",
+          },
         },
         { status: 502 }, // Dùng 502 (Bad Gateway) vì lỗi do bên thứ 3 (OpenAI) cấu hình sai
+      );
+    }
+
+    if (err instanceof OpenAI.APIError && err.status === 429) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: {
+            code: "TOO_MANY_REQUEST",
+            message: "Đã vượt quá số lượng yêu cầu cho phép.",
+          },
+        },
+        { status: 429 },
       );
     }
 
@@ -62,8 +92,10 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           success: false,
-          error: "AI_PROVIDER_ERROR",
-          message: "Dịch vụ AI đang gặp sự cố kết nối. Vui lòng thử lại sau.",
+          error: {
+            code: "AI_PROVIDER_ERROR",
+            message: "Dịch vụ AI đang gặp sự cố kết nối. Vui lòng thử lại sau.",
+          },
         },
         { status: 502 },
       );
@@ -73,11 +105,13 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           success: false,
-          error: "AI_RATE_LIMITED",
-          message:
-            "Dịch vụ AI hiện đang quá tải hoặc đang bảo trì. Vui lòng thử lại sau ít phút.",
+          error: {
+            error: "AI_RATE_LIMITED",
+            message:
+              "Dịch vụ AI hiện đang quá tải hoặc đang bảo trì. Vui lòng thử lại sau ít phút.",
+          },
         },
-        { status: 503 }, // Trả về đúng HTTP Status 401 cho Client
+        { status: 503 },
       );
     }
 
@@ -85,19 +119,23 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           success: false,
-          error: "AI_TIMEOUT",
-          message:
-            "Thời gian phản hồi từ dịch vụ AI quá lâu. Vui lòng thử lại hoặc rút ngắn câu hỏi.",
+          error: {
+            error: "AI_TIMEOUT",
+            message:
+              "Thời gian phản hồi từ dịch vụ AI quá lâu. Vui lòng thử lại hoặc rút ngắn câu hỏi.",
+          },
         },
-        { status: 504 }, // Trả về đúng HTTP Status 401 cho Client
+        { status: 504 },
       );
     }
 
     return NextResponse.json(
       {
         success: false,
-        error: "INTERNAL_SERVER_ERROR",
-        message: "500 Internal Server",
+        error: {
+          error: "INTERNAL_SERVER_ERROR",
+          message: "500 Internal Server",
+        },
       },
       { status: 500 },
     );

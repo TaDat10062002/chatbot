@@ -23,7 +23,7 @@ export const openAIService = async (messages: ChatInput) => {
     });
 
     const completions = await openai.chat.completions.create({
-      model: model || "gpt-4.1-mini",
+      model: model,
       messages: [
         {
           role: "developer",
@@ -37,8 +37,14 @@ export const openAIService = async (messages: ChatInput) => {
       ],
     });
 
+    const answer = completions.choices[0]?.message.content;
+
+    if (!answer?.trim()) {
+      throw new Error("EMPTY_MODEL_RESPONSE");
+    }
+
     return {
-      answer: completions.choices[0]?.message.content ?? "",
+      answer: answer,
       responseId: completions.id,
     };
   } catch (err: unknown) {

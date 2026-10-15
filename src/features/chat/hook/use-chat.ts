@@ -59,7 +59,6 @@ export function useChat() {
       dispatch(send_message({ message: userMessage, title: message }));
       const messages = contextBuilder(history, userMessage);
 
-      console.log(messages);
       const response = await axios.post(
         "/api/chat",
         {
@@ -116,7 +115,6 @@ export function useChat() {
 
     const messages = contextBuilder(history, lastPrompt);
 
-    console.log(messages);
     try {
       const now = new Date().toISOString();
       dispatch(retry_response({ id: conversationId }));

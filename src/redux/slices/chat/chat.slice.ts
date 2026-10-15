@@ -67,7 +67,6 @@ const chatSlice = createSlice({
 
       return {
         ...state,
-        
         activeConversationId: conversation.id,
       };
     },

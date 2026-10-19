@@ -57,7 +57,7 @@ export function useChat() {
 
     try {
       dispatch(send_message({ message: userMessage, title: message }));
-      
+
       const messages = contextBuilder(history, userMessage);
 
       const response = await axios.post(

@@ -1,20 +1,49 @@
 export type Role = "user" | "assistant";
+
+export type MessageStatus =
+  | "pending"
+  | "completed"
+  | "failed"
+  | "incomplete";
+
 export interface Message {
   id: string;
   conversationId: string;
   role: Role;
   content: string;
   createdAt: string;
+  status?: MessageStatus;
+  error?: {
+    code?: string;
+    message?: string;
+  };
+  responseId?: string;
 }
-
-export type Status = "idle" | "success" | "loading" | "error";
 
 export interface Conversation {
   id: string;
   title: string;
   messages: Message[];
-  status: Status;
-  error: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface ChatApiData {
+  status: "success";
+  answer: string;
+  responseId: string;
+}
+
+export interface ChatApiResponse {
+  success: true;
+  data: ChatApiData;
+}
+
+export interface ChatApiErrorResponse {
+  success: false;
+  error: {
+    code?: string;
+    error?: string;
+    message: string;
+  };
 }

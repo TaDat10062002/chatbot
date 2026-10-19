@@ -1,16 +1,19 @@
 import type { Conversation } from "@/src/features/chat/type";
 import ChatComposer from "./chat-composer";
 import MessageList from "./message-list";
+import { useRef } from "react";
 
 interface ActiveConversationPanelProps {
   conversation: Conversation;
-  onRetry: () => void;
+  onRetry: (messageId: string) => void;
 }
 
 export default function ActiveConversationPanel({
   conversation,
   onRetry,
 }: ActiveConversationPanelProps) {
+  const shouldScrollAfterSendRef = useRef(false);
+
   return (
     <section
       aria-label="Khu vực trò chuyện"
@@ -18,13 +21,16 @@ export default function ActiveConversationPanel({
     >
       <MessageList
         conversationId={conversation.id}
-        error={conversation.error}
         messages={conversation.messages}
-        status={conversation.status}
         onRetry={onRetry}
+        shouldScrollAfterSendRef={shouldScrollAfterSendRef}
       />
       <div className="shrink-0 pt-4">
-        <ChatComposer status={conversation.status} />
+        <ChatComposer
+          onBeforeSend={() => {
+            shouldScrollAfterSendRef.current = true;
+          }}
+        />
       </div>
     </section>
   );

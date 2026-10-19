@@ -1,7 +1,6 @@
 "use client";
 
 import { useChat } from "@/src/features/chat/hook/use-chat";
-import { Status } from "@/src/features/chat/type";
 import { Button, TextArea } from "@heroui/react";
 import { ArrowUp } from "lucide-react";
 import {
@@ -13,25 +12,24 @@ import {
 } from "react";
 
 interface ChatComposerProps {
-  status: Status;
+  onBeforeSend?: () => void;
 }
 
-export default function ChatComposer({ status }: ChatComposerProps) {
+export default function ChatComposer({ onBeforeSend }: ChatComposerProps) {
   const [message, setMessage] = useState("");
   const messageInputRef = useRef<HTMLTextAreaElement>(null);
   const { handleSend } = useChat();
-  const isDisabled = !message.trim() || status === "loading";
+  const isDisabled = !message.trim();
 
   // để cho composer lúc nào cũng autofocus
   useEffect(() => {
-    if (status !== "loading") {
-      messageInputRef.current?.focus();
-    }
-  }, [status]);
+    messageInputRef.current?.focus();
+  }, []);
 
   async function sendMessage() {
     if (isDisabled) return;
     try {
+      onBeforeSend?.();
       handleSend(message.trim());
     } catch (reason) {
       const message =

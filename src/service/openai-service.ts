@@ -22,9 +22,9 @@ export const openAIService = async (messages: ChatInput) => {
       timeout: 30_000,
     });
 
-    const completions = await openai.chat.completions.create({
+    const responses = await openai.responses.create({
       model: model,
-      messages: [
+      input: [
         {
           role: "developer",
           content: CHAT_DEVELOPER_PROMPT,
@@ -37,15 +37,17 @@ export const openAIService = async (messages: ChatInput) => {
       ],
     });
 
-    const answer = completions.choices[0]?.message.content;
+    const answer = responses.output_text;
 
     if (!answer?.trim()) {
       throw new Error("EMPTY_MODEL_RESPONSE");
     }
 
+    if (responses.status === "completed") {
+    }
     return {
+      status: "completed",
       answer: answer,
-      responseId: completions.id,
     };
   } catch (err: unknown) {
     console.log("OpenAI SDK Error:", err);

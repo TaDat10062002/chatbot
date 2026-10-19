@@ -1,7 +1,10 @@
 import { mockConversations } from "@/src/features/chat/data/mock-conversation";
-import { Conversation, Message } from "@/src/features/chat/type";
-import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { error } from "console";
+import type {
+  Conversation,
+  Message,
+  MessageStatus,
+} from "@/src/features/chat/type";
+import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 
 type ConversationState = {
   conversations: Conversation[];
@@ -13,21 +16,26 @@ type SendMessagePayload = {
   title: string;
 };
 
-export type AssistantResponse = {
-  id: string;
-  conversationId: string;
-  content: string;
+export interface AssistantResponse extends Message {
   role: "assistant";
-  createdAt: string;
-};
+  status: "completed";
+}
 
 type ResponseSuccessPayload = {
+  conversationId: string;
+  messageId: string;
   payload: AssistantResponse;
 };
 
 type ResponseErrorPayload = {
   conversationId: string;
+  messageId: string;
   error: string;
+};
+
+type RetryResponsePayload = {
+  conversationId: string;
+  messageId: string;
 };
 
 type SelectConversationPayload = {
@@ -39,139 +47,108 @@ const initialState: ConversationState = {
   activeConversationId: null,
 };
 
+function updateMessageStatus(
+  conversation: Conversation,
+  messageId: string,
+  status: MessageStatus,
+  error?: string,
+): void {
+  conversation.messages = conversation.messages.map((message) =>
+    message.id === messageId
+      ? {
+          ...message,
+          status,
+          error: error ? { message: error } : undefined,
+        }
+      : message,
+  );
+}
+
 const chatSlice = createSlice({
   name: "chat",
   initialState,
   reducers: {
     start_new_conversation: (state: ConversationState) => {
-      return {
-        ...state,
-        activeConversationId: null,
-      };
+      state.activeConversationId = null;
     },
     select_conversation: (
       state: ConversationState,
       action: PayloadAction<SelectConversationPayload>,
     ) => {
-      const { conversationId } = action.payload;
-
-      if (!conversationId) return;
-
-      // kiểm tra nếu có conversation thì mới gán vào activeConversationId
-      // tránh trường hợp không có conversation trong lịch sử
       const conversation = state.conversations.find(
-        (conversation) => conversation.id === conversationId,
+        (item) => item.id === action.payload.conversationId,
       );
 
-      if (!conversation) return;
-
-      return {
-        ...state,
-        activeConversationId: conversation.id,
-      };
+      if (conversation) {
+        state.activeConversationId = conversation.id;
+      }
     },
     send_message: (
       state: ConversationState,
       action: PayloadAction<SendMessagePayload>,
     ) => {
       const { message, title } = action.payload;
-
-      // Nếu conversation đã tồn tại, nối tin nhắn mới vào lịch sử hiện có.
       const existingConversation = state.conversations.find(
-        (conversation) => conversation.id === message.conversationId,
+        (item) => item.id === message.conversationId,
       );
 
-      // lần lượt từng tin nhắn
-      if (existingConversation?.status === "loading") return;
-
       if (existingConversation) {
-        return {
-          ...state,
-          conversations: state.conversations.map((conversation) =>
-            conversation.id === message.conversationId
-              ? {
-                  ...conversation,
-                  messages: [...conversation.messages, message],
-                  status: "loading" as const,
-                  error: null,
-                  updatedAt: message.createdAt,
-                }
-              : conversation,
-          ),
-          activeConversationId: message.conversationId,
-        };
+        existingConversation.messages.push(message);
+        existingConversation.updatedAt = message.createdAt;
+
+        return;
       }
 
-      // Nếu chưa có conversation, tin nhắn này là tin nhắn đầu tiên của cuộc trò chuyện mới.
-      const conversation: Conversation = {
+      state.conversations.push({
         id: message.conversationId,
         title,
         messages: [message],
-        status: "loading",
-        error: null,
         createdAt: message.createdAt,
         updatedAt: message.createdAt,
-      };
+      });
 
-      return {
-        ...state,
-        conversations: [...state.conversations, conversation],
-        activeConversationId: conversation.id,
-      };
+      state.activeConversationId = message.conversationId;
     },
     response_success: (
       state: ConversationState,
       action: PayloadAction<ResponseSuccessPayload>,
     ) => {
-      const { payload } = action.payload;
+      const { conversationId, messageId, payload } = action.payload;
+      const conversation = state.conversations.find(
+        (item) => item.id === conversationId,
+      );
 
-      if (!payload) return;
+      if (!conversation) return;
 
-      return {
-        ...state,
-        conversations: state.conversations.map((conversation) =>
-          conversation.id === payload.conversationId
-            ? {
-                ...conversation,
-                messages: [...conversation.messages, payload],
-                status: "idle" as const,
-                error: null,
-                updatedAt: payload.createdAt,
-              }
-            : conversation,
-        ),
-      };
+      updateMessageStatus(conversation, messageId, "completed");
+      conversation.messages.push(payload);
+      conversation.updatedAt = payload.createdAt;
     },
     response_error: (
       state: ConversationState,
       action: PayloadAction<ResponseErrorPayload>,
     ) => {
-      const { conversationId, error } = action.payload;
-
+      const { conversationId, messageId, error } = action.payload;
       const conversation = state.conversations.find(
         (item) => item.id === conversationId,
       );
 
       if (conversation) {
-        conversation.status = "error";
-        conversation.error = error;
+        updateMessageStatus(conversation, messageId, "failed", error);
       }
     },
     retry_response: (
       state: ConversationState,
-      action: PayloadAction<{ id: string }>,
+      action: PayloadAction<RetryResponsePayload>,
     ) => {
-      const { id } = action.payload;
-
+      const { conversationId, messageId } = action.payload;
       const conversation = state.conversations.find(
-        (conversation) => conversation.id === id,
+        (item) => item.id === conversationId,
       );
 
-      // tránh nơi khác dispatch action không mong muốn
-      if (!conversation || conversation.status !== "error") return;
-
-      conversation.status = "loading";
-      conversation.error = null;
+      if (conversation) {
+        updateMessageStatus(conversation, messageId, "pending");
+      }
     },
   },
 });

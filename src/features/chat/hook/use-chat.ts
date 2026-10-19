@@ -1,7 +1,8 @@
 import { useCallback } from "react";
+import axios from "axios";
 import { useAppDispatch, useAppSelector } from "@/src/redux/hook";
 import {
-  AssistantResponse,
+  type AssistantResponse,
   response_error,
   response_success,
   retry_response,
@@ -9,8 +10,13 @@ import {
   send_message,
   start_new_conversation,
 } from "@/src/redux/slices/chat/chat.slice";
-import { Conversation, Message, Role } from "../type";
-import axios from "axios";
+import {
+  type ChatApiErrorResponse,
+  type ChatApiResponse,
+  type Conversation,
+  type Message,
+  type Role,
+} from "../type";
 import { contextBuilder } from "@/src/service/context-builder";
 
 export type ChatMessage = {
@@ -20,10 +26,7 @@ export type ChatMessage = {
   createdAt: string;
 };
 
-function getHistoryConversation(
-  conversation: Conversation,
-): ChatMessage[] | null {
-  if (!conversation) return null;
+function getHistoryConversation(conversation: Conversation): ChatMessage[] {
   return conversation.messages.map((message) => ({
     id: message.id,
     role: message.role,
@@ -32,69 +35,86 @@ function getHistoryConversation(
   }));
 }
 
+function getChatErrorMessage(error: unknown): string {
+  if (axios.isAxiosError<ChatApiErrorResponse>(error)) {
+    return (
+      error.response?.data.error.message ??
+      error.message ??
+      "Đã xảy ra lỗi khi gọi dịch vụ chat"
+    );
+  }
+
+  return error instanceof Error
+    ? error.message
+    : "Đã xảy ra lỗi không xác định";
+}
+
 export function useChat() {
-  const state = useAppSelector((state) => state.rootReducer.chat);
+  const state = useAppSelector((appState) => appState.rootReducer.chat);
   const dispatch = useAppDispatch();
-  const conversations = state.conversations;
-  const activeConversationId = state.activeConversationId;
+  const { conversations, activeConversationId } = state;
   const conversationId = activeConversationId ?? crypto.randomUUID();
-
   const conversation = conversations.find(
-    (conversation) => conversation.id === activeConversationId,
+    (item) => item.id === activeConversationId,
   );
-
   const history = conversation ? getHistoryConversation(conversation) : [];
 
-  const handleSend = async (message: string) => {
-    const now = new Date().toISOString();
-    const userMessage: Message = {
-      id: crypto.randomUUID(),
-      conversationId,
-      role: "user",
-      content: message,
-      createdAt: now,
-    };
-
+  // hàm request chung + api thật, trả về success hoặc response
+  const requestAssistantResponse = async (
+    message: Message,
+    messageHistory: ChatMessage[],
+  ): Promise<void> => {
     try {
-      dispatch(send_message({ message: userMessage, title: message }));
-
-      const messages = contextBuilder(history, userMessage);
-
-      const response = await axios.post(
+      const response = await axios.post<ChatApiResponse>(
         "/api/chat",
-        {
-          messages: messages,
-        },
-        {
-          headers: {
-            "Content-Type": "application/json",
-          },
-        },
+        { messages: contextBuilder(messageHistory, message) },
+        { headers: { "Content-Type": "application/json" } },
       );
 
       const payload: AssistantResponse = {
         id: crypto.randomUUID(),
-        conversationId: conversationId,
+        conversationId: message.conversationId,
         content: response.data.data.answer,
         role: "assistant",
-        createdAt: now,
+        createdAt: new Date().toISOString(),
+        status: "completed",
       };
 
-      dispatch(response_success({ payload }));
+      dispatch(
+        response_success({
+          conversationId: message.conversationId,
+          messageId: message.id,
+          payload,
+        }),
+      );
     } catch (error) {
       dispatch(
         response_error({
-          conversationId: conversationId,
-          error:
-            error instanceof Error
-              ? error.message
-              : "Đã xảy ra lỗi không xác định",
+          conversationId: message.conversationId,
+          messageId: message.id,
+          error: getChatErrorMessage(error),
         }),
       );
     }
   };
 
-  const handleCreate = () => {
+  // hàm send gọi request + dispatch action
+  const handleSend = async (content: string): Promise<void> => {
+    const now = new Date().toISOString();
+    const userMessage: Message = {
+      id: crypto.randomUUID(),
+      conversationId,
+      role: "user",
+      status: "pending",
+      content,
+      createdAt: now,
+    };
+
+    dispatch(send_message({ message: userMessage, title: content }));
+    await requestAssistantResponse(userMessage, history);
+  };
+
+  const handleCreate = (): void => {
     dispatch(start_new_conversation());
   };
 
@@ -105,51 +125,38 @@ export function useChat() {
     [dispatch],
   );
 
-  const handleRetry = async () => {
-    const lastPrompt = conversation?.messages.findLast(
-      (message) => message.role === "user",
-    );
+  // hàm retry gọi request + dispatch action
+  const handleRetry = async (messageId: string): Promise<void> => {
+    if (!conversation) return;
 
-    if (!conversation || !lastPrompt) {
+    const messageIndex = conversation.messages.findIndex(
+      (message) => message.id === messageId,
+    );
+    const message = conversation.messages[messageIndex];
+
+    if (
+      messageIndex === -1 ||
+      !message ||
+      message.role !== "user" ||
+      message.status !== "failed"
+    ) {
       return;
     }
 
-    const messages = contextBuilder(history, lastPrompt);
+    dispatch(
+      retry_response({
+        conversationId: conversation.id,
+        messageId,
+      }),
+    );
 
-    try {
-      const now = new Date().toISOString();
-      dispatch(retry_response({ id: conversationId }));
-
-      const response = await axios.post(
-        "/api/chat",
-        { messages: messages },
-        {
-          headers: {
-            "Content-Type": "application/json",
-          },
-        },
-      );
-
-      const payload: AssistantResponse = {
-        id: crypto.randomUUID(),
-        conversationId: conversationId,
-        content: response.data.data.answer,
-        role: "assistant",
-        createdAt: now,
-      };
-
-      dispatch(response_success({ payload }));
-    } catch (error) {
-      dispatch(
-        response_error({
-          conversationId: conversationId,
-          error:
-            error instanceof Error
-              ? error.message
-              : "Đã xảy ra lỗi không xác định",
-        }),
-      );
-    }
+    await requestAssistantResponse(
+      message,
+      getHistoryConversation({
+        ...conversation,
+        messages: conversation.messages.slice(0, messageIndex),
+      }),
+    );
   };
 
   return {

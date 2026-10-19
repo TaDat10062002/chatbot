@@ -9,7 +9,7 @@ export default function NewConversationPanel() {
     >
       <ChatEmptyState />
       <div className="w-full max-w-2xl">
-        <ChatComposer status="idle" />
+        <ChatComposer />
       </div>
     </section>
   );

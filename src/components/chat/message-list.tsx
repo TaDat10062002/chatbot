@@ -34,7 +34,7 @@ export default function MessageList({
       scrollContainer.scrollHeight -
       scrollContainer.scrollTop -
       scrollContainer.clientHeight;
-    const isAwayFromBottom = distanceFromBottom > 80;
+    const isAwayFromBottom = distanceFromBottom > 40;
 
     hasUserScrolledUpRef.current = isAwayFromBottom;
     setShowScrollToBottom(isAwayFromBottom);

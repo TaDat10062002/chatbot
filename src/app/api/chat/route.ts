@@ -3,7 +3,7 @@ import { chatRequestSchema } from "@/src/validations/chat.schema";
 import { NextResponse } from "next/server";
 import OpenAI from "openai";
 
-type Event = "delta" | "done";
+type Event = "delta" | "done" | "error";
 
 const encoder = new TextEncoder();
 function toSSE(event: Event, data: unknown): Uint8Array {
@@ -52,18 +52,32 @@ export async function POST(request: Request) {
     // chuyển sang event AI -> SSE
     const stream = new ReadableStream({
       async start(controller) {
-        for await (const event of openaiStream) {
-          if (event.type === "response.output_text.delta") {
-            controller.enqueue(toSSE("delta", { text: event.delta }));
-          }
+        try {
+          for await (const event of openaiStream) {
+            if (event.type === "response.output_text.delta") {
+              controller.enqueue(toSSE("delta", { text: event.delta }));
+            }
 
-          if (event.type === "response.completed") {
-            controller.enqueue(
-              toSSE("done", { responseId: event.response.id }),
-            );
+            if (event.type === "error") {
+              controller.enqueue(
+                toSSE("error", {
+                  code: event.code ?? "STREAM_ERROR",
+                  message: "Đã xảy ra lỗi khi AI trả lời",
+                }),
+              );
+            }
+
+            if (event.type === "response.completed") {
+              controller.enqueue(
+                toSSE("done", { responseId: event.response.id }),
+              );
+            }
           }
+        } catch (error) {
+          console.error("OpenAI streaming error:", error);
+        } finally {
+          controller.close();
         }
-        controller.close();
       },
     });
 

@@ -1,8 +1,7 @@
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import axios from "axios";
 import { useAppDispatch, useAppSelector } from "@/src/redux/hook";
 import {
-  type AssistantResponse,
   response_error,
   response_success,
   retry_response,
@@ -12,12 +11,12 @@ import {
 } from "@/src/redux/slices/chat/chat.slice";
 import {
   type ChatApiErrorResponse,
-  type ChatApiResponse,
   type Conversation,
   type Message,
   type Role,
 } from "../type";
 import { contextBuilder } from "@/src/service/context-builder";
+import { streamChat } from "../services/create-stream-chat";
 
 export type ChatMessage = {
   id: string;
@@ -65,28 +64,35 @@ export function useChat() {
     messageHistory: ChatMessage[],
   ): Promise<void> => {
     try {
-      const response = await axios.post<ChatApiResponse>(
-        "/api/chat",
-        { messages: contextBuilder(messageHistory, message) },
-        { headers: { "Content-Type": "application/json" } },
-      );
+      // const response = await axios.post<ChatApiResponse>(
+      //   "/api/chat",
+      //   { messages: contextBuilder(messageHistory, message) },
+      //   { headers: { "Content-Type": "application/json" } },
+      // );
 
-      const payload: AssistantResponse = {
-        id: crypto.randomUUID(),
-        conversationId: message.conversationId,
-        content: response.data.data.answer,
-        role: "assistant",
-        createdAt: new Date().toISOString(),
-        status: "completed",
-      };
+      const messages = contextBuilder(messageHistory, message);
 
-      dispatch(
-        response_success({
-          conversationId: message.conversationId,
-          messageId: message.id,
-          payload,
-        }),
-      );
+      await streamChat(messages, (answer) => {
+        console.log(answer);
+      });
+
+      // console.log(answer);
+      // const payload: AssistantResponse = {
+      //   id: crypto.randomUUID(),
+      //   conversationId: message.conversationId,
+      //   content: response.data.data.answer,
+      //   role: "assistant",
+      //   createdAt: new Date().toISOString(),
+      //   status: "completed",
+      // };
+
+      // dispatch(
+      //   response_success({
+      //     conversationId: message.conversationId,
+      //     messageId: message.id,
+      //     payload,
+      //   }),
+      // );
     } catch (error) {
       dispatch(
         response_error({

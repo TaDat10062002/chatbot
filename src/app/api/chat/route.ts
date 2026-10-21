@@ -3,10 +3,30 @@ import { chatRequestSchema } from "@/src/validations/chat.schema";
 import { NextResponse } from "next/server";
 import OpenAI from "openai";
 
-type Event = "delta" | "done" | "error";
+type ChatStreamEvent =
+  | {
+      event: "delta";
+      data: {
+        text: string;
+      };
+    }
+  | {
+      event: "done";
+      data: {
+        responseId: string;
+      };
+    }
+  | {
+      event: "error";
+      data: {
+        code: string;
+        message: string;
+      };
+    };
 
 const encoder = new TextEncoder();
-function toSSE(event: Event, data: unknown): Uint8Array {
+function toSSE(payload: ChatStreamEvent): Uint8Array {
+  const { event, data } = payload;
   return encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
 }
 
@@ -55,22 +75,33 @@ export async function POST(request: Request) {
         try {
           for await (const event of openaiStream) {
             if (event.type === "response.output_text.delta") {
-              controller.enqueue(toSSE("delta", { text: event.delta }));
+              const payload: ChatStreamEvent = {
+                event: "delta",
+                data: { text: event.delta },
+              };
+              controller.enqueue(toSSE(payload));
             }
 
             if (event.type === "error") {
-              controller.enqueue(
-                toSSE("error", {
+              const payload: ChatStreamEvent = {
+                event: "error",
+                data: {
                   code: event.code ?? "STREAM_ERROR",
                   message: "Đã xảy ra lỗi khi AI trả lời",
-                }),
-              );
+                },
+              };
+              controller.enqueue(toSSE(payload));
+              break;
             }
 
             if (event.type === "response.completed") {
-              controller.enqueue(
-                toSSE("done", { responseId: event.response.id }),
-              );
+              const payload: ChatStreamEvent = {
+                event: "done",
+                data: {
+                  responseId: event.response.id,
+                },
+              };
+              controller.enqueue(toSSE(payload));
             }
           }
         } catch (error) {
@@ -149,7 +180,7 @@ export async function POST(request: Request) {
         {
           success: false,
           error: {
-            error: "AI_RATE_LIMITED",
+            code: "AI_RATE_LIMITED",
             message:
               "Dịch vụ AI hiện đang quá tải hoặc đang bảo trì. Vui lòng thử lại sau ít phút.",
           },
@@ -163,7 +194,7 @@ export async function POST(request: Request) {
         {
           success: false,
           error: {
-            error: "AI_TIMEOUT",
+            code: "AI_TIMEOUT",
             message:
               "Thời gian phản hồi từ dịch vụ AI quá lâu. Vui lòng thử lại hoặc rút ngắn câu hỏi.",
           },
@@ -176,7 +207,7 @@ export async function POST(request: Request) {
       {
         success: false,
         error: {
-          error: "INTERNAL_SERVER_ERROR",
+          code: "INTERNAL_SERVER_ERROR",
           message: "500 Internal Server",
         },
       },

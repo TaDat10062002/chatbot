@@ -4,7 +4,7 @@ import { ChatInput } from "../validations/chat.schema";
 
 const MAX_RETRIES = 2;
 
-export const openAIService = async (messages: ChatInput) => {
+export const createChatStream = async (messages: ChatInput) => {
   const apiKey = process.env.OPENAI_API_KEY;
   const model = process.env.AI_MODEL;
   if (!apiKey) {
@@ -22,8 +22,9 @@ export const openAIService = async (messages: ChatInput) => {
       timeout: 30_000,
     });
 
-    const responses = await openai.responses.create({
+    const stream = await openai.responses.create({
       model: model,
+      stream: true,
       input: [
         {
           role: "developer",
@@ -37,18 +38,7 @@ export const openAIService = async (messages: ChatInput) => {
       ],
     });
 
-    const answer = responses.output_text;
-
-    if (!answer?.trim()) {
-      throw new Error("EMPTY_MODEL_RESPONSE");
-    }
-
-    if (responses.status === "completed") {
-    }
-    return {
-      status: "completed",
-      answer: answer,
-    };
+    return stream;
   } catch (err: unknown) {
     console.log("OpenAI SDK Error:", err);
     if (err instanceof OpenAI.APIError) {

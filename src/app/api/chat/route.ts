@@ -1,7 +1,14 @@
-import { openAIService } from "@/src/service/openai-service";
+import { createChatStream } from "@/src/service/openai-service";
 import { chatRequestSchema } from "@/src/validations/chat.schema";
 import { NextResponse } from "next/server";
 import OpenAI from "openai";
+
+type Event = "delta" | "done";
+
+const encoder = new TextEncoder();
+function toSSE(event: Event, data: unknown): Uint8Array {
+  return encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+}
 
 export async function POST(request: Request) {
   let body: unknown;
@@ -39,11 +46,33 @@ export async function POST(request: Request) {
   }
 
   try {
-    const response = await openAIService(result.data.messages);
+    // nhận stream từ OpenAI - nhận event từ openai
+    const openaiStream = await createChatStream(result.data.messages);
 
-    return NextResponse.json({
-      success: true,
-      data: response,
+    // chuyển sang event AI -> SSE
+    const stream = new ReadableStream({
+      async start(controller) {
+        for await (const event of openaiStream) {
+          if (event.type === "response.output_text.delta") {
+            controller.enqueue(toSSE("delta", { text: event.delta }));
+          }
+
+          if (event.type === "response.completed") {
+            controller.enqueue(
+              toSSE("done", { responseId: event.response.id }),
+            );
+          }
+        }
+        controller.close();
+      },
+    });
+
+    return new Response(stream, {
+      headers: {
+        "Content-Type": "text/event-stream",
+        "Cache-Control": "no-cache, no-transform",
+        "X-Accel-Buffering": "no",
+      },
     });
   } catch (err) {
     if (err instanceof Error && err.message === "EMPTY_MODEL_RESPONSE") {

@@ -13,10 +13,10 @@ export default function NewConversationPanel() {
       className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center gap-7 px-4 py-8 sm:px-6 lg:px-8"
     >
       <div className="text-center">
-        <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/15">
-          <span aria-hidden="true" className="size-2.5 rounded-full bg-primary shadow-[0_0_0_6px_color-mix(in_oklch,var(--primary)_12%,transparent)]" />
+        <span className="mx-auto flex size-12 items-center justify-center rounded-xl bg-muted text-muted-foreground ring-1 ring-border">
+          <span aria-hidden="true" className="size-2.5 rounded-full bg-primary" />
         </span>
-        <p className="mt-5 text-xs font-semibold uppercase tracking-[0.18em] text-primary/80">
+        <p className="mt-5 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
           AI Assistant
         </p>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl sm:leading-tight">

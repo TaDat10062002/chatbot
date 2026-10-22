@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@/src/components/ui/button";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { cn } from "@/lib/utils";
 
@@ -47,8 +47,9 @@ export default function ConversationItem({
     <Button
       aria-label={title}
       className={cn(
-        "group w-full justify-start overflow-hidden rounded-xl border-none px-2.5 py-2 text-sm font-normal text-foreground ring-0 transition-colors hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground",
-        isSelected && "bg-primary/10 font-medium text-primary shadow-sm ring-1 ring-primary/15 hover:bg-primary/15",
+        "group w-full justify-start overflow-hidden rounded-lg border-none px-3 py-2.5 text-sm font-normal text-foreground ring-0 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+        isSelected &&
+          "bg-sidebar-accent font-medium text-sidebar-accent-foreground shadow-none ring-1 ring-sidebar-border hover:bg-sidebar-accent",
       )}
       onClick={() => onSelect(id)}
       variant={isSelected ? "secondary" : "ghost"}

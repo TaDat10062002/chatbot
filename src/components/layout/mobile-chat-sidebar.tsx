@@ -2,14 +2,14 @@
 
 import { useState } from "react";
 import { PanelLeft, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button } from "@/src/components/ui/button";
 import {
   Sheet,
   SheetClose,
   SheetContent,
   SheetTitle,
   SheetTrigger,
-} from "@/components/ui/sheet";
+} from "@/src/components/ui/sheet";
 import { ChatSidebarContent } from "./chat-side-bar";
 
 export default function MobileChatSidebar() {
@@ -20,7 +20,7 @@ export default function MobileChatSidebar() {
       <SheetTrigger asChild>
         <Button
           aria-label="Mở lịch sử trò chuyện"
-          className="md:hidden"
+          className="size-10 md:hidden"
           size="icon"
           variant="ghost"
         >
@@ -29,7 +29,7 @@ export default function MobileChatSidebar() {
       </SheetTrigger>
       <SheetContent
         side="left"
-        className="w-72 max-w-[88vw] border-r border-sidebar-border/70 bg-sidebar p-0"
+        className="w-64 max-w-[88vw] border-r border-sidebar-border bg-sidebar p-0"
         showCloseButton={false}
       >
         <SheetTitle className="sr-only">Lịch sử trò chuyện</SheetTitle>
@@ -37,7 +37,7 @@ export default function MobileChatSidebar() {
           <SheetClose asChild>
             <Button
               aria-label="Đóng lịch sử trò chuyện"
-              className="absolute top-3 right-3 z-10"
+              className="absolute top-3 right-3 z-10 size-10"
               size="icon"
               variant="ghost"
             >

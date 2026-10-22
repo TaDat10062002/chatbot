@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@/src/components/ui/button";
 import { Bot, PanelLeft } from "lucide-react";
 import MobileChatSidebar from "../layout/mobile-chat-sidebar";
 import { useSideBar } from "@/src/context/sidebar";
@@ -9,23 +9,26 @@ export default function ChatHeader({ title }: { title?: string }) {
   const { open, toggle } = useSideBar();
 
   return (
-    <header className="flex h-16 shrink-0 items-center gap-3 border-b border-border/70 bg-background/75 px-3 backdrop-blur-xl sm:px-5">
+    <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border bg-background px-3 sm:px-5">
       <div className="flex items-center justify-center gap-2">
         <MobileChatSidebar />
 
         {!open && (
           <Button
             aria-label="Mở thanh bên"
-            size="icon-sm"
+            className="hidden size-10 md:inline-flex"
+            size="icon"
             variant="ghost"
-            className="hidden md:inline-flex"
             onClick={toggle}
           >
             <PanelLeft />
           </Button>
         )}
       </div>
-      <div aria-hidden="true" className="hidden size-8 items-center justify-center rounded-xl bg-primary/10 text-primary sm:flex">
+      <div
+        aria-hidden="true"
+        className="hidden size-8 items-center justify-center rounded-lg bg-muted text-muted-foreground sm:flex"
+      >
         <Bot className="size-4" />
       </div>
       <div className="min-w-0 leading-tight">

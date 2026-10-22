@@ -89,7 +89,7 @@ export default function ChatScreen({ conversationId }: ChatScreenProps) {
   }, [activeMessages, scrollToBottom]);
 
   return (
-    <main className="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-background/35">
+    <main className="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-background">
       <ChatHeader title={conversationTitle} />
 
       {activeConversation ? (

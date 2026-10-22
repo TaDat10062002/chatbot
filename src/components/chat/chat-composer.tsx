@@ -1,7 +1,8 @@
 "use client";
 
 import { useChat } from "@/src/features/chat/hook/use-chat";
-import { Button, TextArea } from "@heroui/react";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { ArrowUp } from "lucide-react";
 import {
   useEffect,
@@ -61,27 +62,24 @@ export default function ChatComposer({ onBeforeSend }: ChatComposerProps) {
 
   return (
     <form onSubmit={handleSubmit}>
-      <div className="overflow-hidden rounded-3xl border border-default-200 bg-surface shadow-surface">
-        <TextArea
+      <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
+        <Textarea
           aria-label="Nội dung tin nhắn"
-          className="field-sizing-content max-h-40 resize-none rounded-none border-0 bg-transparent p-5 shadow-none ring-0 placeholder:text-muted"
-          fullWidth
+          className="field-sizing-content max-h-40 resize-none rounded-none border-0 bg-transparent p-5 shadow-none ring-0 placeholder:text-muted-foreground"
           autoFocus
           onChange={(event) => setMessage(event.target.value)}
           onKeyDown={handleKeyDown}
           placeholder="Work with AI"
           ref={messageInputRef}
           value={message}
-          variant="secondary"
         />
         <div className="flex items-center justify-end px-3 pb-3">
           <Button
             aria-label="Gửi tin nhắn"
             className="size-8 rounded-full"
-            isDisabled={isDisabled}
-            isIconOnly
+            disabled={isDisabled}
+            size="icon"
             type="submit"
-            variant="primary"
           >
             <ArrowUp />
           </Button>

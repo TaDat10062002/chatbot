@@ -1,4 +1,5 @@
-import { Alert, Button } from "@heroui/react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { RotateCcw } from "lucide-react";
 
 interface ChatErrorProps {
@@ -8,16 +9,13 @@ interface ChatErrorProps {
 
 export default function ChatError({ error, onRetry }: ChatErrorProps) {
   return (
-    <Alert color="danger">
-      <Alert.Content>
-        <Alert.Title>Không thể tạo phản hồi</Alert.Title>
-        <Alert.Description>{error}</Alert.Description>
-      </Alert.Content>
+    <Alert variant="destructive" className="items-start">
+      <div className="min-w-0">
+        <AlertTitle>Không thể tạo phản hồi</AlertTitle>
+        <AlertDescription>{error}</AlertDescription>
+      </div>
 
-      <Button
-        variant="secondary"
-        onPress={onRetry}
-      >
+      <Button variant="outline" size="sm" onClick={onRetry}>
         <RotateCcw />
         Thử lại
       </Button>

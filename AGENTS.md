@@ -1,51 +1,90 @@
 # AGENTS.md
 
-This project uses HeroUI as the primary and exclusive UI component library.
+This project uses shadcn/ui with Tailwind CSS v4 as its UI component system.
 
-Before creating or modifying UI code, read and follow:
-
-- `.agent/ui-rules.md`
-- `.agent/heroui-components.md`
-- `.agent/component-rules.md`
+Generated shadcn primitives live in `components/ui`. Application-specific
+components live in `src/components` and should compose the primitives from
+`components/ui` whenever possible.
 
 ## Core UI Rules
 
-1. Use HeroUI first.
-2. If HeroUI already provides a component for a UI requirement, use that component.
-3. Do not recreate existing HeroUI components using raw HTML, Tailwind CSS, or custom UI primitives.
+1. Use an existing shadcn/ui component first.
+2. If shadcn/ui provides the required primitive, do not recreate it with raw
+   HTML, custom Tailwind markup, or another UI library.
+3. Add new primitives with the shadcn CLI, for example:
+
+   ```bash
+   npx shadcn@latest add <component>
+   ```
+
 4. Do not add another UI component library unless explicitly requested.
-5. Custom business components are allowed, but they must compose HeroUI components whenever possible.
-6. Tailwind CSS should primarily be used for layout, spacing, responsive behavior, sizing, and positioning.
-7. Custom UI primitives are allowed only when HeroUI does not provide the required functionality and the UI cannot reasonably be composed from existing HeroUI components.
+5. Business components are allowed, but they must compose shadcn/ui primitives
+   whenever a suitable primitive exists.
+6. Use Tailwind CSS primarily for layout, spacing, responsive behavior,
+   sizing, positioning, and application-specific presentation.
+7. Use the shared `cn()` helper from `@/lib/utils` when combining conditional
+   or caller-provided class names.
+8. Keep theme values in the CSS variables defined in
+   `src/app/globals.css`; prefer semantic tokens such as
+   `bg-background`, `text-foreground`, `bg-muted`, and `text-muted-foreground`.
+9. Do not add a second UI component library or duplicate shadcn/ui primitives.
+
+## Accessibility Rules
+
+- Prefer semantic HTML and the accessibility behavior provided by shadcn/ui
+  and its Radix primitives.
+- Icon-only buttons must include an accessible `aria-label` or an equivalent
+  visually hidden label.
+- Interactive controls must have visible focus styles and disabled states.
+- Dialogs and sheets must have an accessible title, even when the title is
+  visually hidden.
+- Preserve keyboard behavior and focus management when replacing a primitive.
+
+## Component Boundaries
+
+Generic reusable primitives belong in `components/ui` and should normally be
+generated or adapted from shadcn/ui.
+
+Application components belong in `src/components`, for example:
+
+- `ChatLayout`
+- `ChatSidebar`
+- `ChatMessage`
+- `ChatComposer`
+- `ConversationList`
+- `MessageActions`
+
+Do not create generic wrappers such as `CustomButton` or `BaseCard` unless the
+wrapper adds meaningful shared behavior, domain semantics, or project-wide
+configuration.
 
 ## Required Decision Process
 
 Before implementing a UI element:
 
 ```text
-Does HeroUI provide it?
+Does shadcn/ui provide the primitive?
         |
        Yes
         |
-Use the HeroUI component
+Use the shadcn/ui component
         |
        No
         |
-Can it be composed from HeroUI components?
+Can it be composed from shadcn/ui components?
         |
        Yes
         |
-Compose HeroUI components
+Compose the existing components
         |
        No
         |
-Create a custom implementation
+Create a small custom implementation
 ```
-
-## Default Rule
-
-> Prefer HeroUI. Reuse HeroUI. Compose HeroUI. Custom UI primitives are the last resort.
 
 ## Planning Before Implementation
 
-For architecture, refactoring, or implementation suggestions, provide a proposed plan and wait for the user's explicit approval before modifying files. Do not implement based solely on a question asking whether an approach should be used.
+For architecture, refactoring, or implementation suggestions, provide a
+proposed plan and wait for the user's explicit approval before modifying
+files. Do not implement based solely on a question asking whether an approach
+should be used.

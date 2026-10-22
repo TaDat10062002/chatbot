@@ -1,6 +1,5 @@
 "use client";
 
-import { ScrollShadow } from "@heroui/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { UIEvent } from "react";
 import { useChat } from "@/src/features/chat/hook/use-chat";
@@ -90,18 +89,17 @@ export default function ChatScreen({ conversationId }: ChatScreenProps) {
       {activeConversation ? (
         <>
           <div className="relative min-h-0 flex-1">
-            <ScrollShadow
+            <div
               ref={scrollContainerRef}
               aria-label="Hội thoại"
-              className="h-full"
-              hideScrollBar
+              className="h-full overflow-y-auto"
               onScroll={updateUserScrollPosition}
             >
               <ActiveConversationPanel
                 conversation={activeConversation}
                 onRetry={handleRetry}
               />
-            </ScrollShadow>
+            </div>
 
             {showScrollToBottom && (
               <ScrollBottomButton onPress={() => scrollToBottom()} />

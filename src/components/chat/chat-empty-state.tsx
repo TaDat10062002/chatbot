@@ -1,4 +1,5 @@
-import { Button, Surface } from "@heroui/react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Bot, Braces, Code2, Cpu, Layers3 } from "lucide-react";
 
 const promptSuggestions = [
@@ -33,18 +34,17 @@ export default function ChatEmptyState({
 }: ChatEmptyStateProps) {
   return (
     <div className="flex w-full max-w-xl flex-col items-center text-center">
-      <Surface
+      <Card
         aria-hidden="true"
-        className="flex size-12 items-center justify-center rounded-xl bg-accent/10 text-accent"
-        variant="secondary"
+        className="flex size-12 items-center justify-center rounded-xl border-0 bg-accent/10 p-0 text-accent shadow-none ring-0"
       >
         <Bot className="size-6" />
-      </Surface>
+      </Card>
 
       <h1 className="mt-4 text-xl font-semibold tracking-tight text-foreground">
         Bạn muốn tìm hiểu gì hôm nay?
       </h1>
-      <p className="mt-1 text-xs leading-5 text-default-500">
+      <p className="mt-1 text-xs leading-5 text-muted-foreground">
         Khám phá nhanh các chủ đề công nghệ và lập trình.
       </p>
 
@@ -57,7 +57,7 @@ export default function ChatEmptyState({
             /* Sử dụng h-[76px] để ép cứng chiều cao, dùng overflow-hidden để chống tràn */
             className="h-[76px] w-full items-start justify-start gap-3 rounded-xl p-3 text-left overflow-hidden"
             variant="secondary"
-            onPress={() => onSuggestionSelect?.(prompt)}
+            onClick={() => onSuggestionSelect?.(prompt)}
           >
             <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-accent/10 text-accent">
               <Icon className="size-3.5 shrink-0" aria-hidden="true" />
@@ -67,7 +67,7 @@ export default function ChatEmptyState({
               <span className="text-xs font-medium text-foreground truncate">
                 {title}
               </span>
-              <span className="text-[11px] leading-4 text-default-500 line-clamp-2">
+              <span className="text-[11px] leading-4 text-muted-foreground line-clamp-2">
                 {prompt}
               </span>
             </span>
@@ -75,7 +75,7 @@ export default function ChatEmptyState({
         ))}
       </div>
 
-      <p className="mt-5 text-[11px] text-default-400">
+      <p className="mt-5 text-[11px] text-muted-foreground">
         Bản demo — phản hồi giả lập
       </p>
     </div>

@@ -1,4 +1,4 @@
-import { Surface } from "@heroui/react";
+import { Card } from "@/components/ui/card";
 import type { Message } from "@/src/features/chat/type";
 import { cn } from "@/src/libs/utill";
 import ChatError from "./chat-error";
@@ -20,17 +20,16 @@ export default function MessageItem({ message, onRetry }: MessageItemProps) {
         isUser ? "items-end" : "items-start",
       )}
     >
-      <Surface
+      <Card
         className={cn(
-          "max-w-[85%] break-words rounded-2xl px-4 py-3 text-sm leading-relaxed [overflow-wrap:anywhere] sm:max-w-[70%]",
+          "max-w-[85%] break-words rounded-2xl border-0 px-4 py-3 text-sm leading-relaxed shadow-none ring-0 [overflow-wrap:anywhere] sm:max-w-[70%]",
           isUser
             ? "bg-accent text-accent-foreground"
-            : "bg-surface-secondary text-foreground",
+            : "bg-muted text-foreground",
         )}
-        variant={isUser ? "default" : "secondary"}
       >
         {message.content}
-      </Surface>
+      </Card>
       {isFailed && (
         <ChatError
           error={errorMessage ?? "Không thể tạo phản hồi. Vui lòng thử lại."}

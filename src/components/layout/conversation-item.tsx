@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@heroui/react";
+import { Button } from "@/components/ui/button";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { cn } from "@/src/libs/utill";
 
@@ -47,11 +47,10 @@ export default function ConversationItem({
     <Button
       aria-label={title}
       className={cn(
-        "group justify-start overflow-hidden rounded-md border-none p-2 text-sm font-normal text-foreground ring-0",
-        isSelected && "bg-default-200",
+        "group w-full justify-start overflow-hidden rounded-md border-none p-2 text-sm font-normal text-foreground ring-0",
+        isSelected && "bg-muted",
       )}
-      fullWidth
-      onPress={() => onSelect(id)}
+      onClick={() => onSelect(id)}
       variant={isSelected ? "secondary" : "ghost"}
     >
       <span

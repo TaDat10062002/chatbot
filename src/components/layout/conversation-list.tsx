@@ -14,7 +14,7 @@ export default function ConversationList({
 }: ConversationListProps) {
   return (
     <>
-      <p className="mt-2 px-2 pb-2 text-sm font-medium capitalize tracking-wider text-muted">
+      <p className="mt-2 px-2 pb-2 text-sm font-medium capitalize tracking-wider text-muted-foreground">
         Gần đây
       </p>
       <ul className="space-y-1">
@@ -30,7 +30,7 @@ export default function ConversationList({
             </li>
           ))
         ) : (
-          <li className="pl-2 text-sm font-normal text-muted">
+          <li className="pl-2 text-sm font-normal text-muted-foreground">
             Không có hội thoại nào
           </li>
         )}

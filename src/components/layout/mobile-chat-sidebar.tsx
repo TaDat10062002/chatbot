@@ -1,35 +1,52 @@
 "use client";
 
-import { Drawer, useOverlayState } from "@heroui/react";
+import { useState } from "react";
 import { PanelLeft, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { ChatSidebarContent } from "./chat-side-bar";
 
 export default function MobileChatSidebar() {
-  const drawer = useOverlayState();
+  const [open, setOpen] = useState(false);
 
   return (
-    <Drawer state={drawer}>
-      <Drawer.Trigger
-        aria-label="Mở lịch sử trò chuyện"
-        className="flex size-9 items-center justify-center rounded-medium text-foreground transition-colors hover:bg-default-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus md:hidden"
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger asChild>
+        <Button
+          aria-label="Mở lịch sử trò chuyện"
+          className="md:hidden"
+          size="icon"
+          variant="ghost"
+        >
+          <PanelLeft />
+        </Button>
+      </SheetTrigger>
+      <SheetContent
+        side="left"
+        className="w-64 max-w-[85vw] p-0"
+        showCloseButton={false}
       >
-        <PanelLeft />
-      </Drawer.Trigger>
-      <Drawer.Backdrop>
-        <Drawer.Content placement="left" className="w-65 max-w-[85vw] p-0">
-          <Drawer.Dialog aria-label="Lịch sử trò chuyện" className="h-dvh">
-            <div className="relative h-full">
-              <Drawer.CloseTrigger
-                aria-label="Đóng lịch sử trò chuyện"
-                className="absolute right-3 top-3 z-10 flex size-9 items-center justify-center rounded-medium text-foreground transition-colors hover:bg-default-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-              >
-                <X />
-              </Drawer.CloseTrigger>
-              <ChatSidebarContent onConversationSelect={drawer.close} />
-            </div>
-          </Drawer.Dialog>
-        </Drawer.Content>
-      </Drawer.Backdrop>
-    </Drawer>
+        <SheetTitle className="sr-only">Lịch sử trò chuyện</SheetTitle>
+        <div className="relative h-full">
+          <SheetClose asChild>
+            <Button
+              aria-label="Đóng lịch sử trò chuyện"
+              className="absolute top-3 right-3 z-10"
+              size="icon"
+              variant="ghost"
+            >
+              <X />
+            </Button>
+          </SheetClose>
+          <ChatSidebarContent onConversationSelect={() => setOpen(false)} />
+        </div>
+      </SheetContent>
+    </Sheet>
   );
 }

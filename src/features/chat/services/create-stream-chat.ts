@@ -27,7 +27,7 @@ type ChatStreamEvent = DeltaEvent | DoneEvent | ErrorEvent;
 
 export async function streamChat(
   messages: { role: Role; content: string }[],
-  onTextDelta: (answer: string) => void,
+  onTextDelta: (textDelta: string) => void,
 ) {
   const response = await fetch("/api/chat", {
     method: "POST",
@@ -48,19 +48,12 @@ export async function streamChat(
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
 
-  let answer = "";
   // khởi tạo parser
   const parser = createParser({
     onEvent: (event) => {
-      if (event.event === "done") {
-        console.log("Stream finished");
-        return;
-      }
-
       if (event.event === "delta") {
-        const part = JSON.parse(event.data).text;
-        answer += part;
-        onTextDelta(answer);
+        const textDelta = JSON.parse(event.data).text;
+        onTextDelta(textDelta);
       }
     },
   });

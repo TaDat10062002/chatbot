@@ -2,11 +2,13 @@ import { useCallback, useState } from "react";
 import axios from "axios";
 import { useAppDispatch, useAppSelector } from "@/src/redux/hook";
 import {
+  append_assistant_delta,
+  complete_assistant_response,
   response_error,
-  response_success,
   retry_response,
   select_conversation,
   send_message,
+  start_assistant_response,
   start_new_conversation,
 } from "@/src/redux/slices/chat/chat.slice";
 import {
@@ -63,36 +65,37 @@ export function useChat() {
     message: Message,
     messageHistory: ChatMessage[],
   ): Promise<void> => {
-    try {
-      // const response = await axios.post<ChatApiResponse>(
-      //   "/api/chat",
-      //   { messages: contextBuilder(messageHistory, message) },
-      //   { headers: { "Content-Type": "application/json" } },
-      // );
+    const assistantMessageId = crypto.randomUUID();
+    const now = new Date().toISOString();
 
+    try {
       const messages = contextBuilder(messageHistory, message);
 
-      await streamChat(messages, (answer) => {
-        console.log(answer);
+      dispatch(
+        start_assistant_response({
+          conversationId: message.conversationId,
+          assistantMessageId,
+          createdAt: now,
+        }),
+      );
+
+      // CHỮ CHẠY TỪ TỪ
+      await streamChat(messages, (delta) => {
+        const payload = {
+          conversationId: message.conversationId,
+          assistantMessageId,
+          delta,
+        };
+        dispatch(append_assistant_delta(payload));
       });
 
-      // console.log(answer);
-      // const payload: AssistantResponse = {
-      //   id: crypto.randomUUID(),
-      //   conversationId: message.conversationId,
-      //   content: response.data.data.answer,
-      //   role: "assistant",
-      //   createdAt: new Date().toISOString(),
-      //   status: "completed",
-      // };
-
-      // dispatch(
-      //   response_success({
-      //     conversationId: message.conversationId,
-      //     messageId: message.id,
-      //     payload,
-      //   }),
-      // );
+      dispatch(
+        complete_assistant_response({
+          conversationId: message.conversationId,
+          userMessageId: message.id,
+          assistantMessageId,
+        }),
+      );
     } catch (error) {
       dispatch(
         response_error({
@@ -117,6 +120,7 @@ export function useChat() {
     };
 
     dispatch(send_message({ message: userMessage, title: content }));
+
     await requestAssistantResponse(userMessage, history);
   };
 

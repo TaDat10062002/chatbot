@@ -21,12 +21,6 @@ export interface AssistantResponse extends Message {
   status: "completed";
 }
 
-type ResponseSuccessPayload = {
-  conversationId: string;
-  messageId: string;
-  payload: AssistantResponse;
-};
-
 type ResponseErrorPayload = {
   conversationId: string;
   messageId: string;
@@ -40,6 +34,24 @@ type RetryResponsePayload = {
 
 type SelectConversationPayload = {
   conversationId: string;
+};
+
+type StartAssistantResponse = {
+  conversationId: string;
+  assistantMessageId: string;
+  createdAt: string;
+};
+
+type AppendAssistantDelta = {
+  conversationId: string;
+  assistantMessageId: string;
+  delta: string;
+};
+
+type CompletesAssistantResponse = {
+  conversationId: string;
+  userMessageId: string;
+  assistantMessageId: string;
 };
 
 const initialState: ConversationState = {
@@ -70,6 +82,67 @@ const chatSlice = createSlice({
   reducers: {
     start_new_conversation: (state: ConversationState) => {
       state.activeConversationId = null;
+    },
+    start_assistant_response: (
+      state: ConversationState,
+      action: PayloadAction<StartAssistantResponse>,
+    ) => {
+      const { conversationId, assistantMessageId, createdAt } = action.payload;
+
+      const conversation = state.conversations.find(
+        (conversation) => conversation.id === conversationId,
+      );
+
+      if (!conversation) return;
+
+      const assistantMessage: Message = {
+        id: assistantMessageId,
+        conversationId: conversationId,
+        role: "assistant",
+        content: "",
+        createdAt: createdAt,
+        status: "incomplete",
+      };
+
+      if (!assistantMessageId) return;
+      conversation.messages.push(assistantMessage);
+    },
+    complete_assistant_response: (
+      state: ConversationState,
+      action: PayloadAction<CompletesAssistantResponse>,
+    ) => {
+      const { conversationId, userMessageId, assistantMessageId } =
+        action.payload;
+
+      const conversation = state.conversations.find(
+        (conversation) => conversation.id === conversationId,
+      );
+
+      if (!conversation) return;
+
+      updateMessageStatus(conversation, userMessageId, "completed");
+      updateMessageStatus(conversation, assistantMessageId, "completed");
+    },
+    append_assistant_delta: (
+      state: ConversationState,
+      action: PayloadAction<AppendAssistantDelta>,
+    ) => {
+      const { conversationId, assistantMessageId, delta } = action.payload;
+
+      const conversation = state.conversations.find(
+        (conversation) => conversation.id === conversationId,
+      );
+
+      if (!conversation) return;
+
+      const message = conversation.messages.find(
+        (message) =>
+          message.id === assistantMessageId && message.role === "assistant",
+      );
+
+      // nếu là status là incomplete thì mới cho nối delta vào content
+      if (message?.status !== "incomplete") return;
+      message.content += delta;
     },
     select_conversation: (
       state: ConversationState,
@@ -109,21 +182,6 @@ const chatSlice = createSlice({
 
       state.activeConversationId = message.conversationId;
     },
-    response_success: (
-      state: ConversationState,
-      action: PayloadAction<ResponseSuccessPayload>,
-    ) => {
-      const { conversationId, messageId, payload } = action.payload;
-      const conversation = state.conversations.find(
-        (item) => item.id === conversationId,
-      );
-
-      if (!conversation) return;
-
-      updateMessageStatus(conversation, messageId, "completed");
-      conversation.messages.push(payload);
-      conversation.updatedAt = payload.createdAt;
-    },
     response_error: (
       state: ConversationState,
       action: PayloadAction<ResponseErrorPayload>,
@@ -155,10 +213,12 @@ const chatSlice = createSlice({
 
 export const {
   start_new_conversation,
+  start_assistant_response,
   select_conversation,
   send_message,
-  response_success,
   response_error,
   retry_response,
+  append_assistant_delta,
+  complete_assistant_response,
 } = chatSlice.actions;
 export default chatSlice.reducer;

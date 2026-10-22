@@ -23,7 +23,8 @@ export interface AssistantResponse extends Message {
 
 type ResponseErrorPayload = {
   conversationId: string;
-  messageId: string;
+  userMessageId: string;
+  assistantMessageId: string;
   error: string;
 };
 
@@ -186,13 +187,20 @@ const chatSlice = createSlice({
       state: ConversationState,
       action: PayloadAction<ResponseErrorPayload>,
     ) => {
-      const { conversationId, messageId, error } = action.payload;
+      const { conversationId, userMessageId, assistantMessageId, error } =
+        action.payload;
       const conversation = state.conversations.find(
         (item) => item.id === conversationId,
       );
 
       if (conversation) {
-        updateMessageStatus(conversation, messageId, "failed", error);
+        updateMessageStatus(conversation, userMessageId, "failed", error);
+        updateMessageStatus(
+          conversation,
+          assistantMessageId,
+          "failed",
+          error,
+        );
       }
     },
     retry_response: (
@@ -206,6 +214,18 @@ const chatSlice = createSlice({
 
       if (conversation) {
         updateMessageStatus(conversation, messageId, "pending");
+
+        const userMessageIndex = conversation.messages.findIndex(
+          (message) => message.id === messageId,
+        );
+        const assistantMessage = conversation.messages[userMessageIndex + 1];
+
+        if (
+          assistantMessage?.role === "assistant" &&
+          assistantMessage.status === "failed"
+        ) {
+          conversation.messages.splice(userMessageIndex + 1, 1);
+        }
       }
     },
   },

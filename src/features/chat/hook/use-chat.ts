@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 import axios from "axios";
 import { useAppDispatch, useAppSelector } from "@/src/redux/hook";
 import {
@@ -100,7 +100,8 @@ export function useChat() {
       dispatch(
         response_error({
           conversationId: message.conversationId,
-          messageId: message.id,
+          userMessageId: message.id,
+          assistantMessageId,
           error: getChatErrorMessage(error),
         }),
       );

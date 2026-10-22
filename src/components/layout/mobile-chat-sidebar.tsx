@@ -29,7 +29,7 @@ export default function MobileChatSidebar() {
       </SheetTrigger>
       <SheetContent
         side="left"
-        className="w-64 max-w-[85vw] p-0"
+        className="w-72 max-w-[88vw] border-r border-sidebar-border/70 bg-sidebar p-0"
         showCloseButton={false}
       >
         <SheetTitle className="sr-only">Lịch sử trò chuyện</SheetTitle>

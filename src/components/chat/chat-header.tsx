@@ -9,7 +9,7 @@ export default function ChatHeader({ title }: { title?: string }) {
   const { open, toggle } = useSideBar();
 
   return (
-    <header className="flex h-[72px] shrink-0 items-center gap-2 border-b border-border px-3 md:px-5">
+    <header className="flex h-16 shrink-0 items-center gap-3 border-b border-border/70 bg-background/65 px-3 backdrop-blur-xl sm:px-5">
       <div className="flex items-center justify-center gap-2">
         <MobileChatSidebar />
 
@@ -25,7 +25,11 @@ export default function ChatHeader({ title }: { title?: string }) {
           </Button>
         )}
       </div>
-      <p className="text-sm font-medium text-foreground">{title}</p>
+      <div className="min-w-0">
+        <p className="truncate text-sm font-semibold text-foreground">
+          {title ?? "Trò chuyện mới"}
+        </p>
+      </div>
     </header>
   );
 }

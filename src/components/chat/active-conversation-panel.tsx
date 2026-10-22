@@ -13,7 +13,7 @@ export default function ActiveConversationPanel({
   return (
     <section
       aria-label="Khu vực trò chuyện"
-      className="mx-auto w-full max-w-[960px] px-6"
+      className="mx-auto w-full max-w-3xl px-4 sm:px-6"
     >
       <MessageList messages={conversation.messages} onRetry={onRetry} />
     </section>

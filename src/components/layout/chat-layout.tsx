@@ -8,7 +8,7 @@ interface ChatLayoutProps {
 
 export default function ChatLayout({ children }: ChatLayoutProps): ReactNode {
   return (
-    <div className="flex h-dvh overflow-hidden bg-background">
+    <div className="flex h-dvh overflow-hidden bg-background/80">
       <SideBarProvider>
         <ChatSideBar />
         {children}

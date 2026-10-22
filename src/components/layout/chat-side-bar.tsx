@@ -2,7 +2,7 @@
 
 import { useCallback } from "react";
 import { Button } from "@/components/ui/button";
-import { PanelLeft, SquarePen } from "lucide-react";
+import { Bot, PanelLeft, SquarePen } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useSideBar } from "@/src/context/sidebar";
@@ -41,13 +41,18 @@ export function ChatSidebarContent({
   }, [handleCreate, onConversationSelect, router]);
 
   return (
-    <div className="flex h-full flex-col sm:p-5">
-      <div className="flex items-center justify-between gap-2">
+    <div className="flex h-full flex-col gap-5 p-3 sm:p-4">
+      <div className="flex items-center justify-between gap-2 px-1">
         <Link
-          className="mx-2 text-lg font-semibold tracking-tight text-foreground transition-colors hover:text-muted-foreground"
+          className="flex min-w-0 items-center gap-2.5 rounded-xl px-2 py-1.5 text-sm font-semibold tracking-tight text-foreground transition-colors hover:bg-sidebar-accent/70"
           href="/"
         >
-          AI <span className="font-normal text-muted-foreground">Assistant</span>
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-slate-600 to-blue-900 text-white shadow-sm shadow-blue-900/20">
+            <Bot aria-hidden="true" className="size-4" />
+          </span>
+          <span className="truncate">
+            AI <span className="font-normal text-muted-foreground">Assistant</span>
+          </span>
         </Link>
 
         {showCollapseButton && open && (
@@ -62,14 +67,11 @@ export function ChatSidebarContent({
         )}
       </div>
 
-      <nav
-        aria-label="Lịch sử chat"
-        className="mt-6 min-h-0 flex-1 overflow-y-auto"
-      >
+      <nav aria-label="Lịch sử chat" className="min-h-0 flex-1 overflow-y-auto">
         <Button
-          className="w-full justify-start rounded-md p-2 font-normal"
+          className="h-10 w-full justify-start rounded-xl bg-primary px-3 font-medium text-primary-foreground shadow-md shadow-primary/15 hover:bg-primary/90 hover:shadow-lg hover:shadow-primary/20"
           onClick={handleCreateConversation}
-          variant="ghost"
+          variant="default"
         >
           <SquarePen />
           Chat mới
@@ -80,7 +82,7 @@ export function ChatSidebarContent({
           onSelect={handleConversationSelect}
         />
       </nav>
-      <p className="px-2 pt-3 text-xs text-muted-foreground">
+      <p className="px-2 text-[11px] leading-4 text-muted-foreground/80">
         Lịch sử được lưu trên thiết bị này.
       </p>
     </div>
@@ -93,9 +95,9 @@ export default function DesktopChatSidebar() {
   return (
     <aside
       aria-label="Lịch sử trò chuyện"
-      className={`hidden shrink-0 overflow-hidden border-r border-border bg-background transition-[width] duration-200 ease-out md:block ${open ? "w-64" : "w-0 border-r-0"}`}
+      className={`hidden shrink-0 overflow-hidden border-r border-sidebar-border/70 bg-sidebar/85 shadow-[8px_0_30px_-24px_oklch(var(--primary)/0.25)] backdrop-blur-xl transition-[width] duration-300 ease-out md:block ${open ? "w-72" : "w-0 border-r-0"}`}
     >
-      <div className="h-full w-64 shrink-0">
+      <div className="h-full w-72 shrink-0">
         <ChatSidebarContent showCollapseButton />
       </div>
     </aside>

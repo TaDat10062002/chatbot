@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { cn } from "@/src/libs/utill";
+import { cn } from "@/lib/utils";
 
 interface ConversationItemProps {
   id: string;
@@ -47,8 +47,8 @@ export default function ConversationItem({
     <Button
       aria-label={title}
       className={cn(
-        "group w-full justify-start overflow-hidden rounded-md border-none p-2 text-sm font-normal text-foreground ring-0",
-        isSelected && "bg-muted",
+        "group w-full justify-start overflow-hidden rounded-xl border-none px-2.5 py-2 text-sm font-normal text-foreground ring-0 transition-all hover:-translate-y-px hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground",
+        isSelected && "bg-primary/10 font-medium text-primary shadow-sm ring-1 ring-primary/15 hover:bg-primary/15",
       )}
       onClick={() => onSelect(id)}
       variant={isSelected ? "secondary" : "ghost"}

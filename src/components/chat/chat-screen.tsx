@@ -71,7 +71,8 @@ export default function ChatScreen({ conversationId }: ChatScreenProps) {
       return;
     }
 
-    scrollToBottom("auto");
+    // thay đổi hội thoại scroll instant ngay dưới cùng của hội thoại đó
+    scrollToBottom("instant");
   }, [currentConversationId, scrollToBottom]);
 
   useEffect(() => {

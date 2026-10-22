@@ -119,7 +119,7 @@ export default function ChatComposer({
           </div>
         )}
         {!showToolbar && (
-          renderSendButton("absolute right-3 bottom-2")
+          renderSendButton("absolute right-3 bottom-1.5")
         )}
       </div>
     </form>

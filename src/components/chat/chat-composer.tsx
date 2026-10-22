@@ -16,11 +16,13 @@ import {
 interface ChatComposerProps {
   compact?: boolean;
   onBeforeSend?: () => void;
+  suggestions?: string[];
 }
 
 export default function ChatComposer({
   compact = false,
   onBeforeSend,
+  suggestions = [],
 }: ChatComposerProps) {
   const [message, setMessage] = useState("");
   const messageInputRef = useRef<HTMLTextAreaElement>(null);
@@ -28,11 +30,16 @@ export default function ChatComposer({
   const isDisabled = !message.trim();
   const showToolbar = !compact || message.includes("\n");
 
+  function selectSuggestion(suggestion: string): void {
+    setMessage(suggestion);
+    messageInputRef.current?.focus();
+  }
+
   const renderSendButton = (positionClassName: string) => (
     <Button
       aria-label="Gửi tin nhắn"
       className={cn(
-        "size-9 rounded-xl bg-gradient-to-br from-slate-600 to-blue-900 text-white shadow-md shadow-blue-900/20 transition-transform hover:scale-105 hover:from-slate-500 hover:to-blue-800 disabled:from-muted disabled:to-muted disabled:text-muted-foreground disabled:shadow-none motion-reduce:transition-none",
+        "size-9 rounded-xl bg-primary text-primary-foreground shadow-sm shadow-primary/20 transition-colors hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground disabled:shadow-none motion-reduce:transition-none",
         positionClassName,
       )}
       disabled={isDisabled}
@@ -83,10 +90,24 @@ export default function ChatComposer({
 
   return (
     <form onSubmit={handleSubmit}>
+      {compact && suggestions.length > 0 && (
+        <div className="mb-3 grid gap-2 sm:grid-cols-3">
+          {suggestions.map((suggestion) => (
+            <Button
+              className="h-auto min-h-12 justify-start whitespace-normal rounded-2xl border-border/70 bg-card/70 px-3 py-2.5 text-left text-xs leading-5 text-muted-foreground shadow-none hover:border-primary/30 hover:bg-primary/5 hover:text-foreground"
+              key={suggestion}
+              onClick={() => selectSuggestion(suggestion)}
+              type="button"
+              variant="outline"
+            >
+              {suggestion}
+            </Button>
+          ))}
+        </div>
+      )}
       <div
         className={cn(
-          "overflow-hidden border border-primary/15 bg-card/85 shadow-[0_16px_45px_-28px_oklch(var(--primary)/0.3)] ring-1 ring-primary/5 backdrop-blur-xl transition-all focus-within:border-primary/45 focus-within:ring-4 focus-within:ring-primary/10",
-          "relative",
+          "relative overflow-hidden border border-border/80 bg-card/95 shadow-[0_18px_42px_-28px_color-mix(in_oklch,var(--foreground)_30%,transparent)] ring-1 ring-foreground/5 backdrop-blur-xl transition-all focus-within:border-primary/45 focus-within:ring-4 focus-within:ring-primary/10",
           compact ? "rounded-2xl" : "rounded-[1.5rem]",
         )}
       >
@@ -109,9 +130,9 @@ export default function ChatComposer({
           />
         </div>
         {showToolbar && (
-          <div className="relative flex h-12 shrink-0 items-center border-t border-primary/10 bg-primary/[0.02] px-3">
+          <div className="relative flex h-12 shrink-0 items-center border-t border-border/60 bg-muted/20 px-3">
             {!compact && (
-              <p className="text-[11px] text-muted-foreground/75">
+              <p className="text-[11px] text-muted-foreground">
                 Enter để gửi · Shift + Enter để xuống dòng
               </p>
             )}

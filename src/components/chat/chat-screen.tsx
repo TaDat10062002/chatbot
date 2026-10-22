@@ -89,7 +89,7 @@ export default function ChatScreen({ conversationId }: ChatScreenProps) {
   }, [activeMessages, scrollToBottom]);
 
   return (
-    <main className="relative flex min-w-0 flex-1 flex-col overflow-hidden">
+    <main className="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-background/35">
       <ChatHeader title={conversationTitle} />
 
       {activeConversation ? (
@@ -98,7 +98,7 @@ export default function ChatScreen({ conversationId }: ChatScreenProps) {
             <div
               ref={scrollContainerRef}
               aria-label="Hội thoại"
-              className="h-full overflow-y-auto scroll-smooth"
+              className="h-full overscroll-contain overflow-y-auto scroll-smooth"
               onScroll={updateUserScrollPosition}
             >
               <ActiveConversationPanel
@@ -112,7 +112,7 @@ export default function ChatScreen({ conversationId }: ChatScreenProps) {
             )}
           </div>
 
-          <div className="mx-auto w-full max-w-2xl shrink-0 px-4 pb-4 pt-3 sm:px-6 sm:pb-6 sm:pt-4">
+          <div className="mx-auto w-full max-w-3xl shrink-0 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:px-6 sm:pb-6 sm:pt-4 lg:px-8">
             <ChatComposer
               onBeforeSend={() => {
                 shouldScrollAfterSendRef.current = true;

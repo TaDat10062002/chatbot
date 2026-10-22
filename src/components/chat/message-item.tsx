@@ -3,6 +3,7 @@ import { Bot } from "lucide-react";
 import type { Message } from "@/src/features/chat/type";
 import { cn } from "@/lib/utils";
 import ChatError from "./chat-error";
+import ChatLoading from "./chat-loading";
 
 interface MessageItemProps {
   message: Message;
@@ -13,28 +14,28 @@ export default function MessageItem({ message, onRetry }: MessageItemProps) {
   const isUser = message.role === "user";
   const errorMessage = message.error?.message;
   const isFailed = message.status === "failed";
+  const isLoading =
+    !isUser && message.status === "incomplete" && message.content === "";
 
   return (
-    <div
-      className={cn("flex gap-2.5", isUser ? "justify-end" : "items-start")}
-    >
+    <div className={cn("flex gap-2.5", isUser ? "justify-end" : "items-start")}>
       {!isUser && (
         <span
           aria-hidden="true"
-          className="mt-1 flex size-7 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/15"
+          className="mt-1 flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/15"
         >
-          <Bot className="size-3.5" />
+          <Bot className="size-4" />
         </span>
       )}
       <Card
         className={cn(
-          "max-w-[88%] break-words rounded-[1.35rem] border px-4 py-3 text-sm leading-relaxed shadow-sm [overflow-wrap:anywhere] sm:max-w-[76%]",
+          "max-w-[90%] break-words rounded-2xl border px-4 py-3 text-[15px] leading-7 [overflow-wrap:anywhere] sm:max-w-[76%]",
           isUser
-            ? "rounded-br-md border-primary/15 bg-primary text-primary-foreground shadow-primary/10"
-            : "rounded-tl-md border-primary/10 bg-card/85 text-foreground shadow-blue-900/5 backdrop-blur-sm",
+            ? "rounded-br-md border-primary/15 bg-primary text-primary-foreground shadow-sm shadow-primary/15"
+            : "rounded-tl-md border-primary/15 bg-primary/10 py-1 text-foreground ring-0",
         )}
       >
-        {message.content}
+        {isLoading ? <ChatLoading showIcon={false} /> : message.content}
       </Card>
       {isFailed && (
         <ChatError

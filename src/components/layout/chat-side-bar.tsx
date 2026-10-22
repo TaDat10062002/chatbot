@@ -47,7 +47,7 @@ export function ChatSidebarContent({
           className="flex min-w-0 items-center gap-2.5 rounded-xl px-2 py-1.5 text-sm font-semibold tracking-tight text-foreground transition-colors hover:bg-sidebar-accent/70"
           href="/"
         >
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-slate-600 to-blue-900 text-white shadow-sm shadow-blue-900/20">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm shadow-primary/20">
             <Bot aria-hidden="true" className="size-4" />
           </span>
           <span className="truncate">
@@ -69,7 +69,7 @@ export function ChatSidebarContent({
 
       <nav aria-label="Lịch sử chat" className="min-h-0 flex-1 overflow-y-auto">
         <Button
-          className="h-10 w-full justify-start rounded-xl bg-primary px-3 font-medium text-primary-foreground shadow-md shadow-primary/15 hover:bg-primary/90 hover:shadow-lg hover:shadow-primary/20"
+          className="h-10 w-full justify-start rounded-xl bg-primary px-3 font-medium text-primary-foreground shadow-sm shadow-primary/15 hover:bg-primary/90 hover:shadow-md hover:shadow-primary/20"
           onClick={handleCreateConversation}
           variant="default"
         >
@@ -95,7 +95,7 @@ export default function DesktopChatSidebar() {
   return (
     <aside
       aria-label="Lịch sử trò chuyện"
-      className={`hidden shrink-0 overflow-hidden border-r border-sidebar-border/70 bg-sidebar/85 shadow-[8px_0_30px_-24px_oklch(var(--primary)/0.25)] backdrop-blur-xl transition-[width] duration-300 ease-out md:block ${open ? "w-72" : "w-0 border-r-0"}`}
+      className={`hidden shrink-0 overflow-hidden border-r border-sidebar-border/70 bg-sidebar/90 shadow-[8px_0_30px_-24px_color-mix(in_oklch,var(--primary)_25%,transparent)] backdrop-blur-xl transition-[width] duration-300 ease-out md:block ${open ? "w-72" : "w-0 border-r-0"}`}
     >
       <div className="h-full w-72 shrink-0">
         <ChatSidebarContent showCollapseButton />

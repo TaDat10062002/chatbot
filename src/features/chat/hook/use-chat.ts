@@ -79,7 +79,7 @@ export function useChat() {
         }),
       );
 
-      // CHỮ CHẠY TỪ TỪ
+      // nhận stream từ API và lắng nghe sự kiện delta, dispatch vào redux content += delta
       await streamChat(messages, (delta) => {
         const payload = {
           conversationId: message.conversationId,

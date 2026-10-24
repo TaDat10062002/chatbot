@@ -1,15 +1,17 @@
-import { useCallback } from "react";
+import { useCallback, useRef } from "react";
 import axios from "axios";
 import { useAppDispatch, useAppSelector } from "@/src/redux/hook";
 import {
   append_assistant_delta,
   complete_assistant_response,
+  continue_assistant_response,
   response_error,
   retry_response,
   select_conversation,
   send_message,
   start_assistant_response,
   start_new_conversation,
+  stop_assistant_response,
 } from "@/src/redux/slices/chat/chat.slice";
 import {
   type ChatApiErrorResponse,
@@ -59,6 +61,7 @@ export function useChat() {
     (item) => item.id === activeConversationId,
   );
   const history = conversation ? getHistoryConversation(conversation) : [];
+  const controllerRef = useRef<AbortController | null>(null);
 
   // hàm request chung + api thật, trả về success hoặc response
   const requestAssistantResponse = async (
@@ -68,9 +71,10 @@ export function useChat() {
     const assistantMessageId = crypto.randomUUID();
     const now = new Date().toISOString();
 
-    try {
-      const messages = contextBuilder(messageHistory, message);
+    const controller = new AbortController();
+    controllerRef.current = controller;
 
+    try {
       dispatch(
         start_assistant_response({
           conversationId: message.conversationId,
@@ -79,8 +83,10 @@ export function useChat() {
         }),
       );
 
+      const messages = contextBuilder(messageHistory, message);
+
       // nhận stream từ API và lắng nghe sự kiện delta, dispatch vào redux content += delta
-      await streamChat(messages, (delta) => {
+      await streamChat(messages, controllerRef.current.signal, (delta) => {
         const payload = {
           conversationId: message.conversationId,
           assistantMessageId,
@@ -170,6 +176,28 @@ export function useChat() {
     );
   };
 
+  const handleStop = () => {
+    const controller = controllerRef.current;
+    controller?.abort();
+    dispatch(stop_assistant_response({ conversationId }));
+  };
+
+  const handleContinue = async () => {
+    dispatch(continue_assistant_response({ conversationId }));
+
+    const conversation = conversations.find(
+      (conversation) => conversation.id === activeConversationId,
+    );
+
+    const lastUserMessage = conversation?.messages.findLast(
+      (message) => message.role === "user",
+    );
+
+    if (!lastUserMessage) return;
+
+    await requestAssistantResponse(lastUserMessage, history);
+  };
+
   return {
     conversations,
     activeConversationId,
@@ -177,5 +205,7 @@ export function useChat() {
     handleSelect,
     handleSend,
     handleRetry,
+    handleStop,
+    handleContinue,
   };
 }

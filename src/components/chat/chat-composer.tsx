@@ -3,7 +3,7 @@
 import { useChat } from "@/src/features/chat/hook/use-chat";
 import { Button } from "@/src/components/ui/button";
 import { Textarea } from "@/src/components/ui/textarea";
-import { ArrowUp } from "lucide-react";
+import { ArrowUp, Square, StepForward } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   useEffect,
@@ -26,8 +26,27 @@ export default function ChatComposer({
 }: ChatComposerProps) {
   const [message, setMessage] = useState("");
   const messageInputRef = useRef<HTMLTextAreaElement>(null);
-  const { handleSend } = useChat();
-  const isDisabled = !message.trim();
+  const {
+    handleSend,
+    handleStop,
+    handleContinue,
+    conversations,
+    activeConversationId,
+  } = useChat();
+
+  const conversation = conversations.find(
+    (conversation) => conversation.id === activeConversationId,
+  );
+
+  const assistantMessage = conversation?.messages.findLast(
+    (message) => message.role === "assistant",
+  );
+
+  const isDisabled =
+    !message.trim() &&
+    assistantMessage?.status !== "streaming" &&
+    assistantMessage?.status !== "incomplete";
+
   const showToolbar = !compact || message.includes("\n");
 
   function selectSuggestion(suggestion: string): void {
@@ -39,14 +58,30 @@ export default function ChatComposer({
     <Button
       aria-label="Gửi tin nhắn"
       className={cn(
-        "size-9 rounded-full bg-primary text-primary-foreground shadow-none transition-colors hover:bg-primary/90 active:scale-95 disabled:bg-muted disabled:text-muted-foreground disabled:shadow-none motion-reduce:transition-none motion-reduce:active:scale-100",
+        "size-9 cursor-pointer rounded-full bg-primary text-primary-foreground shadow-none transition-colors hover:bg-primary/90 active:scale-95 disabled:bg-muted disabled:text-muted-foreground disabled:shadow-none motion-reduce:transition-none motion-reduce:active:scale-100",
         positionClassName,
       )}
+      onClick={() => {
+        if (assistantMessage?.status === "streaming") {
+          handleStop();
+          return;
+        }
+        if (assistantMessage?.status === "incomplete") {
+          handleContinue();
+          return;
+        }
+      }}
       disabled={isDisabled}
       size="icon"
       type="submit"
     >
-      <ArrowUp />
+      {assistantMessage?.status === "incomplete" ? (
+        <StepForward />
+      ) : assistantMessage?.status === "streaming" ? (
+        <Square />
+      ) : (
+        <ArrowUp />
+      )}
     </Button>
   );
 
@@ -56,7 +91,7 @@ export default function ChatComposer({
   }, []);
 
   async function sendMessage() {
-    if (isDisabled) return;
+    if (assistantMessage?.status === "streaming") return;
     try {
       onBeforeSend?.();
       handleSend(message.trim());

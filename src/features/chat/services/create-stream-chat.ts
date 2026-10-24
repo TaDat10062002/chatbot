@@ -1,39 +1,18 @@
 import { createParser } from "eventsource-parser";
 import { Role } from "../type";
 
-type DeltaEvent = {
-  event: "delta";
-  data: {
-    text: string;
-  };
-};
-
-type DoneEvent = {
-  event: "done";
-  data: {
-    responseId: string;
-  };
-};
-
-type ErrorEvent = {
-  event: "error";
-  data: {
-    code: string;
-    message: string;
-  };
-};
-
-type ChatStreamEvent = DeltaEvent | DoneEvent | ErrorEvent;
-
 export async function streamChat(
   messages: { role: Role; content: string }[],
+  signal: AbortSignal,
   onTextDelta: (textDelta: string) => void,
 ) {
+  console.log(signal.aborted);
   const response = await fetch("/api/chat", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
     },
+    signal: signal,
     body: JSON.stringify({ messages }),
   });
 
@@ -79,7 +58,6 @@ export async function streamChat(
     if (!streamCompleted) {
       throw new Error("Chat stream ended before completion");
     }
-
   } finally {
     reader.releaseLock();
   }

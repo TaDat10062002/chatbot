@@ -21,7 +21,7 @@ export default function MessageItem({
   const isLoading =
     !isFailed &&
     !isUser &&
-    message.status === "incomplete" &&
+    message.status === "streaming" &&
     message.content === "";
 
   const assistantContent = isFailed ? (
@@ -55,7 +55,7 @@ export default function MessageItem({
           className={cn(
             "w-fit max-w-full break-words rounded-xl border px-4 py-3 text-[15px] leading-7 [overflow-wrap:anywhere]",
             isUser
-              ? "rounded-br-md border-primary/10 bg-primary text-primary-foreground shadow-none"
+              ? "rounded-br-md border-primary/10 bg-primary text-primary-foreground shadow-none select-text"
               : isFailed
                 ? "rounded-tl-md border-destructive/25 bg-destructive/5 py-2 text-destructive ring-0"
                 : "rounded-tl-md border-border bg-card py-1 text-foreground ring-0",

@@ -55,6 +55,14 @@ type CompletesAssistantResponse = {
   assistantMessageId: string;
 };
 
+type StopAssistantResponse = {
+  conversationId: string;
+};
+
+type ContinueAssistantResponse = {
+  conversationId: string;
+};
+
 const initialState: ConversationState = {
   conversations: mockConversations,
   activeConversationId: null,
@@ -94,6 +102,7 @@ const chatSlice = createSlice({
         (conversation) => conversation.id === conversationId,
       );
 
+      // cập nhật userMessage status -> submitted
       if (!conversation) return;
 
       const assistantMessage: Message = {
@@ -102,27 +111,11 @@ const chatSlice = createSlice({
         role: "assistant",
         content: "",
         createdAt: createdAt,
-        status: "incomplete",
+        status: "streaming",
       };
 
       if (!assistantMessageId) return;
       conversation.messages.push(assistantMessage);
-    },
-    complete_assistant_response: (
-      state: ConversationState,
-      action: PayloadAction<CompletesAssistantResponse>,
-    ) => {
-      const { conversationId, userMessageId, assistantMessageId } =
-        action.payload;
-
-      const conversation = state.conversations.find(
-        (conversation) => conversation.id === conversationId,
-      );
-
-      if (!conversation) return;
-
-      updateMessageStatus(conversation, userMessageId, "completed");
-      updateMessageStatus(conversation, assistantMessageId, "completed");
     },
     append_assistant_delta: (
       state: ConversationState,
@@ -141,9 +134,38 @@ const chatSlice = createSlice({
           message.id === assistantMessageId && message.role === "assistant",
       );
 
-      // nếu là status là incomplete thì mới cho nối delta vào content
-      if (message?.status !== "incomplete") return;
+      // nếu là cancelled thì sẽ không cập nhật text delta vào UI
+      if (message?.status === "cancelled") return;
+
+      // nếu status là streaming thì mới cho nối delta vào content
+      if (message?.status !== "streaming") return;
+
       message.content += delta;
+    },
+    complete_assistant_response: (
+      state: ConversationState,
+      action: PayloadAction<CompletesAssistantResponse>,
+    ) => {
+      const { conversationId, userMessageId, assistantMessageId } =
+        action.payload;
+
+      const conversation = state.conversations.find(
+        (conversation) => conversation.id === conversationId,
+      );
+
+      if (!conversation) return;
+
+      const lastAssistantResponse = conversation?.messages.findLast(
+        (message) => message.role === "assistant",
+      );
+
+      if (lastAssistantResponse?.status === "cancelled") {
+        updateMessageStatus(conversation, assistantMessageId, "incomplete");
+        return;
+      }
+
+      updateMessageStatus(conversation, userMessageId, "idle");
+      updateMessageStatus(conversation, assistantMessageId, "completed");
     },
     select_conversation: (
       state: ConversationState,
@@ -157,6 +179,43 @@ const chatSlice = createSlice({
         state.activeConversationId = conversation.id;
       }
     },
+    stop_assistant_response: (
+      state: ConversationState,
+      action: PayloadAction<StopAssistantResponse>,
+    ) => {
+      const { conversationId } = action.payload;
+
+      const conversation = state.conversations.find(
+        (conversation) => conversation.id === conversationId,
+      );
+
+      const lastAssistantResponse = conversation?.messages.findLast(
+        (message) => message.role === "assistant",
+      );
+
+      if (lastAssistantResponse) {
+        lastAssistantResponse.status = "cancelled";
+      }
+    },
+    continue_assistant_response: (
+      state: ConversationState,
+      action: PayloadAction<ContinueAssistantResponse>,
+    ) => {
+      const { conversationId } = action.payload;
+
+      const conversation = state.conversations.find(
+        (conversation) => conversation.id === conversationId,
+      );
+
+      const lastAssistantResponse = conversation?.messages.findLast(
+        (message) =>
+          message.role === "assistant" && message.status === "incomplete",
+      );
+
+      if (lastAssistantResponse) {
+        lastAssistantResponse.status = "streaming";
+      }
+    },
     send_message: (
       state: ConversationState,
       action: PayloadAction<SendMessagePayload>,
@@ -167,7 +226,7 @@ const chatSlice = createSlice({
       );
 
       if (existingConversation) {
-        existingConversation.messages.push(message);
+        existingConversation.messages.push({ ...message, status: "submitted" });
         existingConversation.updatedAt = message.createdAt;
 
         return;
@@ -176,7 +235,7 @@ const chatSlice = createSlice({
       state.conversations.push({
         id: message.conversationId,
         title,
-        messages: [message],
+        messages: [{ ...message, status: "submitted" }],
         createdAt: message.createdAt,
         updatedAt: message.createdAt,
       });
@@ -195,12 +254,7 @@ const chatSlice = createSlice({
 
       if (conversation) {
         updateMessageStatus(conversation, userMessageId, "failed", error);
-        updateMessageStatus(
-          conversation,
-          assistantMessageId,
-          "failed",
-          error,
-        );
+        updateMessageStatus(conversation, assistantMessageId, "failed", error);
       }
     },
     retry_response: (
@@ -240,5 +294,7 @@ export const {
   retry_response,
   append_assistant_delta,
   complete_assistant_response,
+  stop_assistant_response,
+  continue_assistant_response,
 } = chatSlice.actions;
 export default chatSlice.reducer;

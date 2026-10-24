@@ -3,8 +3,12 @@ export type Role = "user" | "assistant";
 export type MessageStatus =
   | "pending"
   | "completed"
+  | "incomplete"
   | "failed"
-  | "incomplete";
+  | "idle"
+  | "submitted"
+  | "streaming"
+  | "cancelled";
 
 export interface Message {
   id: string;

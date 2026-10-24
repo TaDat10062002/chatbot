@@ -63,6 +63,8 @@ export function useChat() {
   const history = conversation ? getHistoryConversation(conversation) : [];
   const controllerRef = useRef<AbortController | null>(null);
 
+  //TODO Khi user continue, AI đã trả lời, nhưng tạo thêm 1 bubble message và không có trả lời dở những phần còn lại
+
   // hàm request chung + api thật, trả về success hoặc response
   const requestAssistantResponse = async (
     message: Message,

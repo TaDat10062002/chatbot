@@ -21,6 +21,7 @@ import {
 } from "../type";
 import { contextBuilder } from "@/src/service/context-builder";
 import { streamChat } from "../services/create-stream-chat";
+import { continueContextBuilder } from "@/src/service/continue-context-builder";
 
 export type ChatMessage = {
   id: string;
@@ -69,6 +70,10 @@ export function useChat() {
   const requestAssistantResponse = async (
     message: Message,
     messageHistory: ChatMessage[],
+    options?: {
+      assistantMessageId?: string;
+      createAssistantMessage: boolean;
+    },
   ): Promise<void> => {
     const assistantMessageId = crypto.randomUUID();
     const now = new Date().toISOString();
@@ -77,22 +82,65 @@ export function useChat() {
     controllerRef.current = controller;
 
     try {
-      dispatch(
-        start_assistant_response({
-          conversationId: message.conversationId,
-          assistantMessageId,
-          createdAt: now,
-        }),
-      );
+      // cho send, và retry
+      if (options?.createAssistantMessage) {
+        dispatch(
+          start_assistant_response({
+            conversationId: message.conversationId,
+            assistantMessageId,
+            createdAt: now,
+          }),
+        );
 
-      const messages = contextBuilder(messageHistory, message);
+        const messages = contextBuilder(messageHistory, message);
+
+        // nhận stream từ API và lắng nghe sự kiện delta, dispatch vào redux content += delta
+        await streamChat(messages, controllerRef.current.signal, (delta) => {
+          const payload = {
+            conversationId: message.conversationId,
+            assistantMessageId,
+            delta,
+          };
+          dispatch(append_assistant_delta(payload));
+        });
+
+        dispatch(
+          complete_assistant_response({
+            conversationId: message.conversationId,
+            userMessageId: message.id,
+            assistantMessageId,
+          }),
+        );
+        return;
+      }
+
+      // cho stop generation
+      dispatch(continue_assistant_response({ conversationId }));
+      const messages = continueContextBuilder(messageHistory, message);
+      let isFirstContinuationDelta = true;
 
       // nhận stream từ API và lắng nghe sự kiện delta, dispatch vào redux content += delta
       await streamChat(messages, controllerRef.current.signal, (delta) => {
+        let continuationDelta = delta;
+
+        if (isFirstContinuationDelta && delta.length > 0) {
+          isFirstContinuationDelta = false;
+
+          // khi trả về thông tin tiếp theo tự thêm khoảng cách
+          const needsSeparator =
+            message.content.length > 0 &&
+            !/\s$/.test(message.content) &&
+            !/^[\s.,!?;:)\]}]/.test(delta);
+
+          if (needsSeparator) {
+            continuationDelta = ` ${delta}`;
+          }
+        }
+
         const payload = {
           conversationId: message.conversationId,
-          assistantMessageId,
-          delta,
+          assistantMessageId: String(options?.assistantMessageId),
+          delta: continuationDelta,
         };
         dispatch(append_assistant_delta(payload));
       });
@@ -105,6 +153,10 @@ export function useChat() {
         }),
       );
     } catch (error) {
+      // abort() được gọi khi người dùng bấm Stop, nên đây không phải lỗi API.
+      // Thoát sớm để response_error không ghi đè trạng thái thành "failed".
+      if (controller.signal.aborted) return;
+
       dispatch(
         response_error({
           conversationId: message.conversationId,
@@ -130,7 +182,9 @@ export function useChat() {
 
     dispatch(send_message({ message: userMessage, title: content }));
 
-    await requestAssistantResponse(userMessage, history);
+    await requestAssistantResponse(userMessage, history, {
+      createAssistantMessage: true,
+    });
   };
 
   const handleCreate = (): void => {
@@ -185,19 +239,20 @@ export function useChat() {
   };
 
   const handleContinue = async () => {
-    dispatch(continue_assistant_response({ conversationId }));
-
     const conversation = conversations.find(
       (conversation) => conversation.id === activeConversationId,
     );
 
-    const lastUserMessage = conversation?.messages.findLast(
-      (message) => message.role === "user",
+    const lastAssistantMessage = conversation?.messages.findLast(
+      (message) => message.role === "assistant",
     );
 
-    if (!lastUserMessage) return;
+    if (!lastAssistantMessage) return;
 
-    await requestAssistantResponse(lastUserMessage, history);
+    await requestAssistantResponse(lastAssistantMessage, history, {
+      assistantMessageId: lastAssistantMessage?.id,
+      createAssistantMessage: false,
+    });
   };
 
   return {

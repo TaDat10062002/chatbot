@@ -193,9 +193,19 @@ const chatSlice = createSlice({
         (message) => message.role === "assistant",
       );
 
-      if (lastAssistantResponse) {
-        lastAssistantResponse.status = "cancelled";
+      if (!conversation || !lastAssistantResponse) return;
+
+      if (lastAssistantResponse.content.trim() === "") {
+        // Chưa có nội dung thì xóa bubble loading, quay về Send.
+        conversation.messages = conversation.messages.filter(
+          (message) => message.id !== lastAssistantResponse.id,
+        );
+
+        return;
       }
+
+      // Đã có nội dung thì cho phép Continue.
+      lastAssistantResponse.status = "incomplete";
     },
     continue_assistant_response: (
       state: ConversationState,

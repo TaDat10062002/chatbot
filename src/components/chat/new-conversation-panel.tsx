@@ -3,7 +3,10 @@ import ChatComposer from "./chat-composer";
 const promptSuggestions = [
   "Server Component và Client Component khác nhau thế nào?",
   "Khi nào nên dùng SSR, SSG hoặc CSR trong Next.js?",
-  "Nên quản lý state và fetch data trong React thế nào?",
+  "useState, useEffect và useRef khác nhau thế nào?",
+  "Cách gọi API và xử lý loading, error trong Next.js?",
+  "Middleware trong Next.js hoạt động như thế nào?",
+  "Node.js xử lý bất đồng bộ với async/await ra sao?",
 ];
 
 export default function NewConversationPanel() {
@@ -14,7 +17,10 @@ export default function NewConversationPanel() {
     >
       <div className="text-center">
         <span className="mx-auto flex size-12 items-center justify-center rounded-xl bg-muted text-muted-foreground ring-1 ring-border">
-          <span aria-hidden="true" className="size-2.5 rounded-full bg-primary" />
+          <span
+            aria-hidden="true"
+            className="size-2.5 rounded-full bg-primary"
+          />
         </span>
         <p className="mt-5 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
           AI Assistant

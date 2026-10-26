@@ -18,7 +18,7 @@ export const continueContextBuilder = (
             YÊU CẦU TIẾP TỤC CÂU TRẢ LỜI BỊ GIÁN ĐOẠN:
 
             Câu trả lời đã được gửi đến người dùng trước khi bị ngắt:
-            "${assistantMessage.content}"
+            "${assistantMessage}"
 
             Yêu cầu:
             - Tiếp tục từ chính xác vị trí nội dung đã bị ngắt.

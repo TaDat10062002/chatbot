@@ -41,11 +41,10 @@ export default function ChatComposer({
   const assistantMessage = conversation?.messages.findLast(
     (message) => message.role === "assistant",
   );
-  const isStreaming = assistantMessage?.status === "streaming";
-  const isIncomplete = assistantMessage?.status === "incomplete";
-
   const isDisabled =
-    !message.trim() && !isStreaming && !isIncomplete;
+    !message.trim() &&
+    assistantMessage?.status !== "streaming" &&
+    assistantMessage?.status !== "incomplete";
 
   const showToolbar = !compact || message.includes("\n");
 
@@ -56,34 +55,29 @@ export default function ChatComposer({
 
   const renderSendButton = (positionClassName: string) => (
     <Button
-      aria-label={
-        isStreaming
-          ? "Dừng trả lời"
-          : isIncomplete
-            ? "Tiếp tục trả lời"
-            : "Gửi tin nhắn"
-      }
+      aria-label="Gửi tin nhắn"
       className={cn(
         "size-9 cursor-pointer rounded-full bg-primary text-primary-foreground shadow-none transition-colors hover:bg-primary/90 active:scale-95 disabled:bg-muted disabled:text-muted-foreground disabled:shadow-none motion-reduce:transition-none motion-reduce:active:scale-100",
         positionClassName,
       )}
       onClick={() => {
-        if (isStreaming) {
+        if (assistantMessage?.status === "streaming") {
           handleStop();
           return;
         }
 
-        if (isIncomplete) {
+        if (assistantMessage?.status === "incomplete") {
           handleContinue();
+          return;
         }
       }}
       disabled={isDisabled}
       size="icon"
-      type={isStreaming || isIncomplete ? "button" : "submit"}
+      type="submit"
     >
-      {isIncomplete ? (
+      {assistantMessage?.status === "incomplete" ? (
         <StepForward />
-      ) : isStreaming ? (
+      ) : assistantMessage?.status === "streaming" ? (
         <Square />
       ) : (
         <ArrowUp />
@@ -97,11 +91,10 @@ export default function ChatComposer({
   }, []);
 
   async function sendMessage() {
-    if (isStreaming || isIncomplete || !message.trim()) return;
-
+    if (assistantMessage?.status === "streaming") return;
     try {
       onBeforeSend?.();
-      await handleSend(message.trim());
+      handleSend(message.trim());
     } catch (reason) {
       const message =
         reason instanceof Error ? reason.message : "Unexpected exception";

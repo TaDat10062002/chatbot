@@ -82,7 +82,6 @@ export function useChat() {
     controllerRef.current = controller;
 
     try {
-      // cho send, và retry
       if (options?.createAssistantMessage) {
         dispatch(
           start_assistant_response({
@@ -114,7 +113,6 @@ export function useChat() {
         return;
       }
 
-      // cho stop generation
       dispatch(continue_assistant_response({ conversationId }));
       const messages = continueContextBuilder(messageHistory, message);
       let isFirstContinuationDelta = true;
@@ -153,10 +151,6 @@ export function useChat() {
         }),
       );
     } catch (error) {
-      // abort() được gọi khi người dùng bấm Stop, nên đây không phải lỗi API.
-      // Thoát sớm để response_error không ghi đè trạng thái thành "failed".
-      if (controller.signal.aborted) return;
-
       dispatch(
         response_error({
           conversationId: message.conversationId,

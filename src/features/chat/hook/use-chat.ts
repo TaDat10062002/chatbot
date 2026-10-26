@@ -223,6 +223,9 @@ export function useChat() {
         ...conversation,
         messages: conversation.messages.slice(0, messageIndex),
       }),
+      {
+        createAssistantMessage: true,
+      },
     );
   };
 

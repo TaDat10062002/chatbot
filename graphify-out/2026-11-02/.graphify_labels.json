@@ -1,1 +1,7 @@
-{"0": "UI Primitives", "1": "Conversation History", "2": "Application State", "3": "Chat Streaming", "4": "Message Components", "5": "Chat Screen and Routes", "6": "Message History", "7": "App Layout", "8": "Integration Checks"}
+{
+  "3": "Chat Streaming",
+  "5": "Chat Screen and Routes",
+  "6": "Message History",
+  "7": "App Layout",
+  "8": "Integration Checks"
+}

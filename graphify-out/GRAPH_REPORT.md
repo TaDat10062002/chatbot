@@ -1,17 +1,17 @@
 # Graph Report - frontend  (2026-11-02)
 
 ## Corpus Check
-- 201 files · ~241,685 words
+- 206 files · ~243,108 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 62 file(s) not represented in the graph (top: .csv 53, (none) 4, .woff2 2)
 
 ## Summary
-- 2799 nodes · 4022 edges · 176 communities (149 shown, 27 thin omitted)
+- 2827 nodes · 4106 edges · 181 communities (148 shown, 33 thin omitted)
 - Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 155 edges (avg confidence: 0.82)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `87085bbb`
+- Built from commit: `5e4f6e2d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -20,12 +20,12 @@
 - use-conversation-history.ts
 - app/layout.tsx
 - Chat Streaming
-- messages/types.ts
+- active-conversation-panel.tsx
 - Chat Screen and Routes
 - Message History
 - App Layout
 - Integration Checks
-- validate_data.py
+- test_core_data_quality.py
 - ShadcnInstaller
 - scripts/core.py
 - gray
@@ -71,7 +71,7 @@
 - Core Logo Types
 - color
 - ADDED Requirements
-- conversations/types.ts
+- messages/types.ts
 - compilerOptions
 - 3. Logo Usage
 - Brand Consistency Checklist
@@ -126,7 +126,7 @@
 - TestNativeDesktopStackFreshness
 - Quick Reference
 - Requirement: Refresh history after chat activity
-- alert.tsx
+- conversation-item.tsx
 - sync-brand-to-tokens.cjs
 - Brand
 - Slide Strategies
@@ -138,7 +138,7 @@
 - test_design_system_mode.py
 - Design
 - AGENTS.md
-- cip/search.py
+- validate_data.py
 - input
 - ui-ux-pro-max
 - Proposal
@@ -157,7 +157,7 @@
 - Pre-Delivery Checklist
 - Prerequisites
 - Tasks
-- MessageItem
+- validate
 - $type
 - radius
 - lg
@@ -168,11 +168,12 @@
 - padding-y
 - xl
 - none
+- BM25
 - Tips for Better Results
-- 16
-- 1
-- 3
-- 8
+- BM25
+- _check_provenance
+- contrast_ratio
+- Conversation messages
 - destructive
 - destructive-foreground
 - muted
@@ -183,18 +184,23 @@
 - slides-create.md
 - create.md
 - postcss.config.mjs
+- TestGeneratedCatalogContract
+- TestLandingAndStackContract
+- TestMetricMath
+- md
+- TestFixtureValidation
 
 ## God Nodes (most connected - your core abstractions)
 1. `TailwindConfigGenerator` - 58 edges
-2. `TestTailwindConfigGenerator` - 35 edges
-3. `DesignSystemGenerator` - 35 edges
-4. `cn()` - 35 edges
+2. `cn()` - 48 edges
+3. `TestTailwindConfigGenerator` - 35 edges
+4. `DesignSystemGenerator` - 35 edges
 5. `ShadcnInstaller` - 34 edges
 6. `TestShadcnInstaller` - 26 edges
-7. `Button()` - 24 edges
-8. `react` - 22 edges
+7. `react` - 26 edges
+8. `Button()` - 26 edges
 9. `validate()` - 20 edges
-10. `ChatScreen()` - 17 edges
+10. `ChatScreen()` - 18 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Interaction (App)` --references--> `Button()`  [INFERRED]
@@ -211,43 +217,43 @@
 ## Import Cycles
 - None detected.
 
-## Communities (176 total, 27 thin omitted)
+## Communities (181 total, 33 thin omitted)
 
 ### Community 0 - "cn"
-Cohesion: 0.19
-Nodes (15): radix-ui@1.8.1, radix-ui, Card(), CardAction(), CardContent(), CardDescription(), CardFooter(), CardHeader() (+7 more)
+Cohesion: 0.16
+Nodes (20): Alert(), AlertAction(), AlertDescription(), AlertTitle(), alertVariants, Card(), CardAction(), CardContent() (+12 more)
 
 ### Community 1 - "use-conversation-history.ts"
-Cohesion: 0.20
-Nodes (10): errorText(), useChat(), errorText(), refreshConversationList(), useConversationHistory(), conversationApi, mapConversation(), useMessageHistory() (+2 more)
+Cohesion: 0.16
+Nodes (11): Conversation history, Conversation deletion, Conversation pagination, Conversation selection, Conversation title management, Refresh history after chat activity, errorText(), refreshConversationList() (+3 more)
 
 ### Community 2 - "app/layout.tsx"
-Cohesion: 0.15
-Nodes (11): nextConfig, next@16.3.8, react-redux@9.3.0, next, react-redux, geistMono, geistSans, metadata (+3 more)
+Cohesion: 0.18
+Nodes (9): nextConfig, next@16.3.8, next, geistMono, geistSans, metadata, RootLayout(), StoreProvider() (+1 more)
 
 ### Community 3 - "Chat Streaming"
-Cohesion: 0.09
-Nodes (12): Chat interactions, Edit completed user turn, Persistent new chat, Retry failed reply, Streamed assistant response, inFlightConversations, chatSlice, ChatState (+4 more)
+Cohesion: 0.11
+Nodes (9): Chat interactions, Edit completed user turn, Persistent new chat, Retry failed reply, Streamed assistant response, inFlightConversations, streamChatRequest(), StreamRequest (+1 more)
 
-### Community 4 - "messages/types.ts"
-Cohesion: 0.21
-Nodes (10): ChatConversation, MessageItemProps, MessageListProps, messageApi, MessagesState, Message, MessagePage, MessageRecord (+2 more)
+### Community 4 - "active-conversation-panel.tsx"
+Cohesion: 0.24
+Nodes (10): ActiveConversationPanel(), ActiveConversationPanelProps, ChatConversation, ConversationListProps, ConversationsState, Conversation, MessageItemProps, MessageList() (+2 more)
 
 ### Community 5 - "Chat Screen and Routes"
-Cohesion: 0.15
-Nodes (14): CurrentChatPage(), CurrentChatPageProps, NewChatPage(), ChatComposer(), handleKeyDown(), handleSubmit(), sendMessage(), ChatScreen() (+6 more)
+Cohesion: 0.13
+Nodes (16): CurrentChatPage(), CurrentChatPageProps, NewChatPage(), ChatComposer(), handleKeyDown(), handleSubmit(), sendMessage(), ChatScreen() (+8 more)
 
 ### Community 6 - "Message History"
-Cohesion: 0.13
-Nodes (12): Conversation messages, Feature ownership, Preserve chat behavior, Initial message history, Older message pagination, Stable reading position, errorText(), fetchMessages() (+4 more)
+Cohesion: 0.16
+Nodes (11): errorText(), useChat(), errorText(), fetchMessages(), fetchOlderMessages(), pendingLoads, pendingOlderLoads, useMessageHistory() (+3 more)
 
 ### Community 7 - "App Layout"
 Cohesion: 0.20
 Nodes (13): ChatRouteLayout(), ChatRouteLayoutProps, Home(), ChatLayout(), ChatLayoutProps, ChatSidebarContent(), ChatSidebarContentProps, SideBarContext (+5 more)
 
-### Community 9 - "validate_data.py"
-Cohesion: 0.05
-Nodes (44): read_rows(), TestAccessibilityGuidance, TestChartsTypographyAndIcons, TestCurrentReactGuidance, TestSemanticColors, TestGeneratedCatalogContract, _catalog_date(), _check_app_interface_contract() (+36 more)
+### Community 9 - "test_core_data_quality.py"
+Cohesion: 0.16
+Nodes (10): read_rows(), TestAccessibilityGuidance, TestChartsTypographyAndIcons, TestCurrentReactGuidance, _check_icon_contract(), _check_typography_contract(), _configured_font_names(), _declared_weights() (+2 more)
 
 ### Community 10 - "ShadcnInstaller"
 Cohesion: 0.05
@@ -266,12 +272,12 @@ Cohesion: 0.06
 Nodes (16): ansi_ljust(), _detect_page_type(), format_ascii_box(), format_markdown(), format_master_md(), format_page_override_md(), generate_design_system(), _generate_intelligent_overrides() (+8 more)
 
 ### Community 14 - "package.json"
-Cohesion: 0.06
-Nodes (47): eslintConfig, dependencies, axios@1.20.0, clsx@2.1.1, eventsource-parser@4.1.2, lucide-react@1.52.0, openai@7.32.0, react@19.2.8 (+39 more)
+Cohesion: 0.05
+Nodes (52): eslintConfig, dependencies, axios@1.20.0, class-variance-authority@0.7.1, clsx@2.1.1, eventsource-parser@4.1.2, lucide-react@1.52.0, openai@7.32.0 (+44 more)
 
 ### Community 15 - "cip/core.py"
-Cohesion: 0.06
-Nodes (13): BM25, detect_domain(), get_cip_brief(), _load_csv(), search(), search_all(), _search_csv(), BM25 (+5 more)
+Cohesion: 0.10
+Nodes (11): detect_domain(), get_cip_brief(), _load_csv(), search(), search_all(), _search_csv(), detect_domain(), _load_csv() (+3 more)
 
 ### Community 16 - "slide_search_core.py"
 Cohesion: 0.08
@@ -286,8 +292,8 @@ Cohesion: 0.05
 Nodes (37): 1. Color Palette, 2. Typography, 3. Logo Usage, 4. Voice & Tone, 5. Imagery Guidelines, 6. Design Components, Accessibility, AI Image Generation (+29 more)
 
 ### Community 19 - "csv"
-Cohesion: 0.07
-Nodes (6): TestFixtureValidation, TestMetricMath, read_rows(), read_rows(), TestTextLayoutDataContracts, TestTextLayoutRetrieval
+Cohesion: 0.09
+Nodes (4): read_rows(), read_rows(), TestTextLayoutDataContracts, TestTextLayoutRetrieval
 
 ### Community 20 - "Design"
 Cohesion: 0.06
@@ -299,7 +305,7 @@ Nodes (35): 1. Visual Communication First, 2. Minimal Text Integration, 3. Exper
 
 ### Community 22 - "re"
 Cohesion: 0.11
-Nodes (13): apply_color(), apply_viewbox_size(), extract_svgs(), generate_batch(), generate_icon(), generate_sizes(), load_env(), main() (+5 more)
+Nodes (14): apply_color(), apply_viewbox_size(), extract_svgs(), generate_batch(), generate_icon(), generate_sizes(), load_env(), main() (+6 more)
 
 ### Community 23 - "Form & Input Components"
 Cohesion: 0.06
@@ -329,17 +335,13 @@ Nodes (12): get_context(), is_allowed_exception(), is_allowed_rgba(), is_inside_
 Cohesion: 0.07
 Nodes (28): Accordion, Alert, ARIA Labels, Checkbox and Radio, Color Contrast, Command Palette Navigation, Component-Specific Patterns, Dialog/Modal Navigation (+20 more)
 
-### Community 30 - "DesignSystemGenerator"
-Cohesion: 0.13
-Nodes (3): DesignSystemGenerator, _resolve_dial(), TestReasoningMatch
-
 ### Community 31 - "Asset Approval Checklist"
 Cohesion: 0.08
 Nodes (25): Accessibility, Archival, Asset Approval Checklist, Automation Support, Color Compliance, Common Issues & Fixes, Content Accessibility, Content Quality (+17 more)
 
 ### Community 32 - "pathlib"
-Cohesion: 0.14
-Nodes (5): test_sync_parses_bundled_starter_template(), main(), _run(), test_flags_hardcoded_hex_sharing_line_with_token(), test_token_only_line_reports_no_violation()
+Cohesion: 0.12
+Nodes (6): test_sync_parses_bundled_starter_template(), main(), _run(), test_flags_hardcoded_hex_sharing_line_with_token(), test_token_only_line_reports_no_violation(), main()
 
 ### Community 33 - "Logo AI Prompt Engineering"
 Cohesion: 0.08
@@ -354,8 +356,8 @@ Cohesion: 0.08
 Nodes (24): Apparel, Business Card, Car/Sedan, CIP Deliverable Guide, Core Identity, Digital Assets, Email Signature, Envelope (+16 more)
 
 ### Community 36 - "sys"
-Cohesion: 0.13
-Nodes (9): build_cip_prompt(), check_logo_required(), generate_cip_set(), generate_with_nano_banana(), load_env(), load_logo_image(), main(), main() (+1 more)
+Cohesion: 0.19
+Nodes (7): build_cip_prompt(), check_logo_required(), generate_cip_set(), generate_with_nano_banana(), load_env(), load_logo_image(), main()
 
 ### Community 37 - "States and Variants"
 Cohesion: 0.08
@@ -378,8 +380,8 @@ Cohesion: 0.09
 Nodes (22): @apply Directive, Best Practices, Color Customization, Complete Tailwind Config, Configuration Examples, Content Configuration, Custom Color Palette, Custom Font Sizes (+14 more)
 
 ### Community 42 - "spacing"
-Cohesion: 0.09
-Nodes (22): $type, $value, $type, $value, $type, $value, $type, $value (+14 more)
+Cohesion: 0.06
+Nodes (34): $type, $value, $type, $value, $type, $value, $type, $value (+26 more)
 
 ### Community 43 - "components.json"
 Cohesion: 0.09
@@ -398,8 +400,8 @@ Cohesion: 0.10
 Nodes (19): Banner Design Tasks, Brand Identity Tasks, Component Creation, Corporate Identity Program Tasks, Design Routing Guide, Design System Migration, Icon Design Tasks, Implementation Tasks (+11 more)
 
 ### Community 47 - "json"
-Cohesion: 0.16
-Nodes (9): generate_css_for_background(), get_background_image(), get_curated_images(), get_overlay_css(), get_pexels_search_url(), load_backgrounds_config(), load_brand_colors(), main() (+1 more)
+Cohesion: 0.11
+Nodes (12): format_brief(), format_results(), main(), generate_css_for_background(), get_background_image(), get_curated_images(), get_overlay_css(), get_pexels_search_url() (+4 more)
 
 ### Community 48 - "shadcn/ui Theming & Customization"
 Cohesion: 0.10
@@ -425,9 +427,9 @@ Nodes (19): $type, $value, background, foreground, muted-foreground, primary, pr
 Cohesion: 0.11
 Nodes (18): ADDED Requirements, Purpose, Requirement: Conversation deletion, Requirement: Conversation selection, Requirement: Conversation title management, Requirement: Paginated conversation history, Scenario: Active conversation deleted, Scenario: Delete fails (+10 more)
 
-### Community 55 - "conversations/types.ts"
-Cohesion: 0.19
-Nodes (12): streamChatRequest(), StreamRequest, ConversationListProps, ConversationsState, Conversation, ConversationPage, ConversationRecord, ApiErrorResponse (+4 more)
+### Community 55 - "messages/types.ts"
+Cohesion: 0.18
+Nodes (12): ConversationPage, ConversationRecord, messageApi, MessagePage, MessageRecord, MessageStatus, Role, ApiErrorResponse (+4 more)
 
 ### Community 56 - "compilerOptions"
 Cohesion: 0.11
@@ -454,8 +456,8 @@ Cohesion: 0.11
 Nodes (17): ADDED Requirements, Purpose, Requirement: Edit completed user turn, Requirement: Persistent new chat, Requirement: Retry failed assistant reply, Requirement: Streamed assistant response, Scenario: Chat stream fails, Scenario: Chat stream succeeds (+9 more)
 
 ### Community 62 - "react"
-Cohesion: 0.25
-Nodes (8): lucide-react, react, ChatComposerProps, Textarea(), ConversationItem(), Props, ChatLoading(), ChatLoadingProps
+Cohesion: 0.20
+Nodes (10): lucide-react, react, ChatComposerProps, Textarea(), ChatLoading(), ChatLoadingProps, MessageItem(), cancelLongPress() (+2 more)
 
 ### Community 63 - "Design Principles"
 Cohesion: 0.12
@@ -494,8 +496,8 @@ Cohesion: 0.13
 Nodes (14): AIDA (Attention-Interest-Desire-Action), Before-After-Bridge, Contrast Patterns, Copywriting Formulas, Core Formulas, Cost of Inaction, FAB (Features-Advantages-Benefits), Formula-to-Slide Mapping (+6 more)
 
 ### Community 73 - "_palette_is_dark"
-Cohesion: 0.18
-Nodes (4): _palette_is_dark(), _relative_luminance(), TestEndToEndCoherence, TestLuminance
+Cohesion: 0.15
+Nodes (5): _contrast_ratio(), _palette_is_dark(), _relative_luminance(), TestEndToEndCoherence, TestLuminance
 
 ### Community 75 - "Banner Design - Multi-Format Creative Banner System"
 Cohesion: 0.14
@@ -522,24 +524,24 @@ Cohesion: 0.14
 Nodes (13): Animation Tokens, Base Layer, Button Example, Component Classes, CSS Variables Setup, Dark Mode Toggle, HSL Format Benefits, shadcn/ui Alignment (+5 more)
 
 ### Community 81 - "radius"
-Cohesion: 0.19
-Nodes (14): $type, $value, $type, $value, $type, $value, primitive, radius (+6 more)
+Cohesion: 0.29
+Nodes (8): $type, $value, $type, $value, radius, default, full, default
 
 ### Community 82 - "Layout Patterns"
 Cohesion: 0.14
 Nodes (13): Card Styles, Component Variants, CSS Structures, Feature Grid (3 columns), Layout Decision Flow, Layout Patterns, Layout Selection by Use Case, Metric Styles (+5 more)
 
 ### Community 84 - "test_data_contracts.py"
-Cohesion: 0.20
+Cohesion: 0.22
 Nodes (4): apply_decision_rules(), _object_without_duplicates(), parse_decision_rules(), _validate_action()
 
 ### Community 85 - "read_rows"
-Cohesion: 0.20
-Nodes (3): read_rows(), TestLandingAndStackContract, TestReasoningContract
+Cohesion: 0.17
+Nodes (3): _resolve_dial(), read_rows(), TestReasoningContract
 
 ### Community 87 - "Button"
-Cohesion: 0.35
-Nodes (11): Button(), buttonVariants, Sheet(), SheetClose(), SheetContent(), SheetOverlay(), SheetPortal(), SheetTitle() (+3 more)
+Cohesion: 0.33
+Nodes (12): radix-ui, Button(), buttonVariants, Sheet(), SheetClose(), SheetContent(), SheetOverlay(), SheetPortal() (+4 more)
 
 ### Community 88 - "update.md"
 Cohesion: 0.15
@@ -558,8 +560,8 @@ Cohesion: 0.15
 Nodes (12): component, $type, $value, dark, semantic, $schema, $type, $value (+4 more)
 
 ### Community 93 - "_select_palette_for_mode"
-Cohesion: 0.22
-Nodes (4): _contrast_ratio(), _derive_dark_palette(), _select_palette_for_mode(), TestPaletteSelection
+Cohesion: 0.29
+Nodes (3): _derive_dark_palette(), _select_palette_for_mode(), TestPaletteSelection
 
 ### Community 96 - "render-html.py"
 Cohesion: 0.23
@@ -586,8 +588,8 @@ Cohesion: 0.17
 Nodes (11): Check for context, Ending Discovery, Guardrails, Handling Different Entry Points, OpenSpec Awareness, Planning a Change, The Stance, What You Don't Have To Do (+3 more)
 
 ### Community 102 - "conversations.slice.ts"
-Cohesion: 0.20
-Nodes (11): Conversation history, Conversation deletion, Conversation pagination, Conversation selection, Conversation title management, Refresh history after chat activity, conversationsSlice, initialState (+3 more)
+Cohesion: 0.13
+Nodes (12): chatSlice, ChatState, initialState, conversationsSlice, initialState, LoadStatus, mergeConversations(), sortConversations() (+4 more)
 
 ### Community 103 - "Decisions"
 Cohesion: 0.17
@@ -617,9 +619,9 @@ Nodes (11): 10. Charts & Data (LOW), 1. Accessibility (CRITICAL), 2. Touch & Int
 Cohesion: 0.18
 Nodes (10): ADDED Requirements, Requirement: Refresh history after chat activity, Scenario: Chat request ends, Scenario: Edit request ends, Scenario: New conversation created, Scenario: Older response arrives late, Scenario: Refresh fails, Scenario: Refresh merges history (+2 more)
 
-### Community 111 - "alert.tsx"
-Cohesion: 0.31
-Nodes (9): class-variance-authority@0.7.1, class-variance-authority, Alert(), AlertAction(), AlertDescription(), AlertTitle(), alertVariants, ChatError() (+1 more)
+### Community 111 - "conversation-item.tsx"
+Cohesion: 0.17
+Nodes (11): DialogContent(), DialogDescription(), DialogFooter(), DialogHeader(), DialogTitle(), DropdownMenuContent(), DropdownMenuItem(), Input() (+3 more)
 
 ### Community 112 - "sync-brand-to-tokens.cjs"
 Cohesion: 0.29
@@ -646,8 +648,8 @@ Cohesion: 0.20
 Nodes (10): fg, font-size, hover-bg, button, $type, $value, $type, $value (+2 more)
 
 ### Community 118 - "duration"
-Cohesion: 0.20
-Nodes (10): fast, normal, slow, $type, $value, $type, $value, duration (+2 more)
+Cohesion: 0.18
+Nodes (11): fast, normal, slow, $type, $value, $type, $value, primitive (+3 more)
 
 ### Community 119 - "Slide Strategies"
 Cohesion: 0.20
@@ -661,9 +663,9 @@ Nodes (8): Context, Decisions, Design, Goals / Non-Goals, Merge and cursor behav
 Cohesion: 0.25
 Nodes (6): Accessibility Rules, Chat Feature Context, Component Boundaries, Core UI Rules, Planning Before Implementation, Required Decision Process
 
-### Community 125 - "cip/search.py"
-Cohesion: 0.32
-Nodes (3): format_brief(), format_results(), main()
+### Community 125 - "validate_data.py"
+Cohesion: 0.19
+Nodes (16): _catalog_date(), _check_app_interface_contract(), _check_catalog_contract(), _check_catalog_summary(), _check_chart_contract(), _check_color_contract(), _check_core_data_contract(), _check_font_catalog() (+8 more)
 
 ### Community 126 - "input"
 Cohesion: 0.29
@@ -725,9 +727,9 @@ Nodes (6): Available Domains, Available Stacks, How to Use This Skill, Output Fo
 Cohesion: 0.33
 Nodes (5): 1. History refresh, 2. Chat event integration, 3. Integration check, Tasks, Workflow follow-up
 
-### Community 148 - "MessageItem"
-Cohesion: 0.53
-Nodes (4): ActiveConversationPanel(), ActiveConversationPanelProps, MessageItem(), MessageList()
+### Community 148 - "validate"
+Cohesion: 0.13
+Nodes (7): _check_reasoning_contract(), _check_stack_freshness_contract(), _check_style_contract(), main(), _split(), _valid_date(), validate()
 
 ### Community 149 - "$type"
 Cohesion: 0.60
@@ -742,8 +744,8 @@ Cohesion: 0.60
 Nodes (5): lg, $type, $value, lg, lg
 
 ### Community 152 - "sm"
-Cohesion: 0.60
-Nodes (5): sm, sm, sm, $type, $value
+Cohesion: 0.47
+Nodes (6): sm, shadow, sm, sm, $type, $value
 
 ### Community 154 - "Common Rules for Professional UI"
 Cohesion: 0.40
@@ -769,21 +771,17 @@ Nodes (4): $type, $value, none, none
 Cohesion: 0.50
 Nodes (4): Common Sticking Points, Pre-Delivery Checklist, Query Strategy, Tips for Better Results
 
-### Community 161 - "16"
-Cohesion: 0.67
-Nodes (3): $type, $value, 16
+### Community 162 - "_check_provenance"
+Cohesion: 0.29
+Nodes (7): _check_file(), _check_provenance(), _read_rows(), _valid_catalog_source_key(), _valid_confidence(), _valid_dataset_source_key(), _valid_provenance_source()
 
-### Community 162 - "1"
-Cohesion: 0.67
-Nodes (3): $type, $value, 1
+### Community 163 - "contrast_ratio"
+Cohesion: 0.33
+Nodes (3): TestSemanticColors, contrast_ratio(), _relative_luminance()
 
-### Community 163 - "3"
-Cohesion: 0.67
-Nodes (3): $type, $value, 3
-
-### Community 164 - "8"
-Cohesion: 0.67
-Nodes (3): $type, $value, 8
+### Community 164 - "Conversation messages"
+Cohesion: 0.33
+Nodes (6): Conversation messages, Feature ownership, Preserve chat behavior, Initial message history, Older message pagination, Stable reading position
 
 ### Community 165 - "destructive"
 Cohesion: 0.67
@@ -809,25 +807,29 @@ Nodes (3): ring, $type, $value
 Cohesion: 0.67
 Nodes (3): secondary-foreground, $type, $value
 
+### Community 179 - "md"
+Cohesion: 0.67
+Nodes (4): $type, $value, md, md
+
 ## Knowledge Gaps
 - **1 isolated node(s):** `Pending interactive checks`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1607 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **27 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1616 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **33 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `ShadcnInstaller` connect `ShadcnInstaller` to `pathlib`, `sys`?**
+- **Why does `ShadcnInstaller` connect `ShadcnInstaller` to `pathlib`?**
   _High betweenness centrality (0.016) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `TailwindConfigGenerator` (e.g. with `TestGeneratedConfigIsValidJs` and `TestTailwindConfigGenerator`) actually correct?**
   _`TailwindConfigGenerator` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `Pending interactive checks` to the rest of the system?**
   _1 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Chat Streaming` be split into smaller, more focused modules?**
-  _Cohesion score 0.08505747126436781 - nodes in this community are weakly interconnected._
-- **Why does `TailwindConfigGenerator` connect `TailwindConfigGenerator` to `.validate_config`, `.add_colors`, `.generate_config_string`, `pathlib`, `sys`, `.add_plugins`, `TestTailwindConfigGenerator`, `._base_config`, `.test_full_configuration_typescript`, `.test_node_check_parses_generated_config`, `.write_config`?**
-  _High betweenness centrality (0.011) - this node is a cross-community bridge._
+  _Cohesion score 0.10869565217391304 - nodes in this community are weakly interconnected._
+- **Why does `TailwindConfigGenerator` connect `TailwindConfigGenerator` to `pathlib`, `.add_colors`, `.generate_config_string`, `.validate_config`, `.add_plugins`, `TestTailwindConfigGenerator`, `._base_config`, `.test_full_configuration_typescript`, `.test_node_check_parses_generated_config`, `.write_config`?**
+  _High betweenness centrality (0.012) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `DesignSystemGenerator` (e.g. with `TestReasoningMatch` and `TestReasoningContract`) actually correct?**
   _`DesignSystemGenerator` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **Should `Chat Screen and Routes` be split into smaller, more focused modules?**
-  _Cohesion score 0.1471861471861472 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.12923076923076923 - nodes in this community are weakly interconnected._

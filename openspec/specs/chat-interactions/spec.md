@@ -11,11 +11,11 @@ The system SHALL create a backend conversation before sending the first user mes
 
 #### Scenario: First message
 - **WHEN** the user sends the first message of a new chat
-- **THEN** the system creates a conversation from that message and sends the chat request with the returned conversation ID
+- **THEN** the interface immediately shows the active conversation panel with the submitted message and a pending assistant reply, while the system creates a conversation from that message and sends the chat request with the returned conversation ID
 
 #### Scenario: Conversation creation fails
 - **WHEN** the backend cannot create the conversation
-- **THEN** no chat request is sent and the user sees an error
+- **THEN** no chat request is sent, the new conversation panel returns with the original message restored in its composer, and the user sees an error
 
 ### Requirement: Streamed assistant response
 The system SHALL display assistant text as it arrives and reconcile the conversation with saved backend messages after the stream ends.

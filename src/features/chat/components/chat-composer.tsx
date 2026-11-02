@@ -15,16 +15,24 @@ import {
 
 interface ChatComposerProps {
   compact?: boolean;
-  onBeforeSend?: () => void;
+  disabled?: boolean;
+  errorMessage?: string | null;
+  initialMessage?: string;
+  onBeforeSend?: (content: string) => void;
+  onSendFailed?: (content: string, error: unknown) => void;
   suggestions?: string[];
 }
 
 export default function ChatComposer({
   compact = false,
+  disabled = false,
+  errorMessage,
+  initialMessage = "",
   onBeforeSend,
+  onSendFailed,
   suggestions = [],
 }: ChatComposerProps) {
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(initialMessage);
   const [sending, setSending] = useState(false);
   const messageInputRef = useRef<HTMLTextAreaElement>(null);
   const {
@@ -42,7 +50,7 @@ export default function ChatComposer({
     (message) => message.role === "assistant",
   );
   const isDisabled =
-    !message.trim() || sending || assistantMessage?.status === "streaming";
+    disabled || !message.trim() || sending || assistantMessage?.status === "streaming";
 
   const showToolbar = !compact || message.includes("\n");
 
@@ -68,19 +76,20 @@ export default function ChatComposer({
 
   // để cho composer lúc nào cũng autofocus
   useEffect(() => {
-    messageInputRef.current?.focus();
-  }, []);
+    if (!disabled) messageInputRef.current?.focus();
+  }, [disabled]);
 
   async function sendMessage() {
-    if (assistantMessage?.status === "streaming" || sending || !message.trim()) return;
+    if (disabled || assistantMessage?.status === "streaming" || sending || !message.trim()) return;
     const content = message.trim();
     setSending(true);
     setMessage("");
     try {
-      onBeforeSend?.();
+      onBeforeSend?.(content);
       await handleSend(content);
-    } catch {
+    } catch (error) {
       setMessage(content);
+      onSendFailed?.(content, error);
     } finally {
       setSending(false);
     }
@@ -106,7 +115,7 @@ export default function ChatComposer({
 
   return (
     <form onSubmit={handleSubmit}>
-      {sendError && <p className="mb-2 text-sm text-destructive" role="alert">{sendError}</p>}
+      {(errorMessage ?? sendError) && <p className="mb-2 text-sm text-destructive" role="alert">{errorMessage ?? sendError}</p>}
       {compact && suggestions.length > 0 && (
         <div className="mb-3 grid gap-2 sm:grid-cols-3">
           {suggestions.map((suggestion) => (
@@ -131,6 +140,7 @@ export default function ChatComposer({
         <div className="relative">
           <Textarea
             aria-label="Nội dung tin nhắn"
+            disabled={disabled}
             className={cn(
               "field-sizing-content max-h-40 resize-none rounded-none border-0 bg-transparent px-4 shadow-none ring-0 outline-none placeholder:text-muted-foreground focus-visible:border-transparent focus-visible:ring-0",
               compact

@@ -9,7 +9,19 @@ const promptSuggestions = [
   "Node.js xử lý bất đồng bộ với async/await ra sao?",
 ];
 
-export default function NewConversationPanel() {
+interface NewConversationPanelProps {
+  initialMessage?: string;
+  errorMessage?: string | null;
+  onBeforeSend?: (content: string) => void;
+  onSendFailed?: (content: string, error: unknown) => void;
+}
+
+export default function NewConversationPanel({
+  initialMessage,
+  errorMessage,
+  onBeforeSend,
+  onSendFailed,
+}: NewConversationPanelProps) {
   return (
     <section
       aria-label="Khu vực trò chuyện mới"
@@ -33,7 +45,14 @@ export default function NewConversationPanel() {
         </p>
       </div>
       <div className="w-full max-w-2xl">
-        <ChatComposer compact suggestions={promptSuggestions} />
+        <ChatComposer
+          compact
+          errorMessage={errorMessage}
+          initialMessage={initialMessage}
+          onBeforeSend={onBeforeSend}
+          onSendFailed={onSendFailed}
+          suggestions={promptSuggestions}
+        />
       </div>
     </section>
   );

@@ -9,6 +9,7 @@ import ChatHeader from "./chat-header";
 import NewConversationPanel from "./new-conversation-panel";
 import ScrollBottomButton from "./scroll-bottom-button";
 import { Button } from "@/src/components/ui/button";
+import type { Conversation } from "@/src/features/chat/type";
 
 interface ChatScreenProps {
   conversationId?: string;
@@ -26,6 +27,9 @@ export default function ChatScreen({ conversationId }: ChatScreenProps) {
     scrollTop: number;
   } | null>(null);
   const [showScrollToBottom, setShowScrollToBottom] = useState(false);
+  const [pendingConversation, setPendingConversation] = useState<Conversation | null>(null);
+  const [restoredDraft, setRestoredDraft] = useState("");
+  const [creationError, setCreationError] = useState<string | null>(null);
   const {
     conversations, activeConversationId, messageStatus, messageError,
     hasOlderMessages, olderMessageStatus, olderMessageError,
@@ -43,11 +47,33 @@ export default function ChatScreen({ conversationId }: ChatScreenProps) {
   const activeConversation = conversations.find(
     (conversation) => conversation.id === (conversationId ?? activeConversationId),
   );
-  const conversationTitle = activeConversation?.title;
-  const currentConversationId = activeConversation?.id;
-  const activeMessages = activeConversation?.messages;
+  const isCreatingConversation = !conversationId && !activeConversation && Boolean(pendingConversation);
+  const displayedConversation = activeConversation ?? (!conversationId ? pendingConversation : null);
+  const conversationTitle = displayedConversation?.title;
+  const currentConversationId = displayedConversation?.id;
+  const activeMessages = displayedConversation?.messages;
   const activeMessageStatus = messageStatus[currentConversationId ?? ""];
   const olderStatus = olderMessageStatus[currentConversationId ?? ""];
+
+  function beginFirstMessage(content: string) {
+    const id = crypto.randomUUID();
+    const now = new Date().toISOString();
+    setCreationError(null);
+    setRestoredDraft("");
+    setPendingConversation({
+      id, title: content, createdAt: now, updatedAt: now,
+      messages: [
+        { id: crypto.randomUUID(), conversationId: id, role: "user", content, createdAt: now, status: "submitted" },
+        { id: crypto.randomUUID(), conversationId: id, role: "assistant", content: "", createdAt: now, status: "streaming" },
+      ],
+    });
+  }
+
+  function failFirstMessage(content: string, error: unknown) {
+    setPendingConversation(null);
+    setRestoredDraft(content);
+    setCreationError(error instanceof Error ? error.message : "Không thể tạo cuộc trò chuyện.");
+  }
 
   const loadOlder = useCallback(() => {
     if (!currentConversationId || !hasOlderMessages[currentConversationId] ||
@@ -150,7 +176,7 @@ export default function ChatScreen({ conversationId }: ChatScreenProps) {
     <main className="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-background">
       <ChatHeader title={conversationTitle} />
 
-      {activeConversation ? (
+      {displayedConversation ? (
         <>
           <div className="relative min-h-0 flex-1">
             <div
@@ -159,34 +185,34 @@ export default function ChatScreen({ conversationId }: ChatScreenProps) {
               className="h-full overscroll-contain overflow-y-auto scroll-smooth"
               onScroll={updateUserScrollPosition}
             >
-              {messageStatus[activeConversation.id] === "loading" && activeConversation.messages.length === 0 && (
+              {messageStatus[displayedConversation.id] === "loading" && displayedConversation.messages.length === 0 && (
                 <p className="px-4 py-8 text-sm text-muted-foreground" role="status">Đang tải tin nhắn...</p>
               )}
-              {messageError[activeConversation.id] && (
+              {messageError[displayedConversation.id] && (
                 <div className="px-4 py-4 text-sm text-destructive" role="alert">
-                  {messageError[activeConversation.id]}
-                  <Button className="ml-2" onClick={() => void handleSelect({ id: activeConversation.id }).catch(() => undefined)} type="button" variant="link">Thử lại</Button>
+                  {messageError[displayedConversation.id]}
+                  <Button className="ml-2" onClick={() => void handleSelect({ id: displayedConversation.id }).catch(() => undefined)} type="button" variant="link">Thử lại</Button>
                 </div>
               )}
-              {hasOlderMessages[activeConversation.id] && (
+              {hasOlderMessages[displayedConversation.id] && (
                 <div className="flex justify-center px-4 pt-4">
                   <Button
-                    disabled={olderMessageStatus[activeConversation.id] === "loading"}
+                    disabled={olderMessageStatus[displayedConversation.id] === "loading"}
                     onClick={loadOlder}
                     type="button"
                     variant="ghost"
                   >
-                    {olderMessageStatus[activeConversation.id] === "loading" ? "Đang tải tin nhắn cũ..." : "Tải tin nhắn cũ"}
+                    {olderMessageStatus[displayedConversation.id] === "loading" ? "Đang tải tin nhắn cũ..." : "Tải tin nhắn cũ"}
                   </Button>
                 </div>
               )}
-              {olderMessageError[activeConversation.id] && (
+              {olderMessageError[displayedConversation.id] && (
                 <p className="px-4 py-2 text-center text-sm text-destructive" role="alert">
-                  {olderMessageError[activeConversation.id]}
+                  {olderMessageError[displayedConversation.id]}
                 </p>
               )}
               <ActiveConversationPanel
-                conversation={activeConversation}
+                conversation={displayedConversation}
                 onRetry={handleRetry}
                 onEdit={handleEdit}
               />
@@ -199,6 +225,7 @@ export default function ChatScreen({ conversationId }: ChatScreenProps) {
 
           <div className="mx-auto w-full max-w-3xl shrink-0 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:px-6 sm:pb-6 sm:pt-4 lg:px-8">
             <ChatComposer
+              disabled={isCreatingConversation}
               onBeforeSend={() => {
                 shouldScrollAfterSendRef.current = true;
               }}
@@ -211,7 +238,12 @@ export default function ChatScreen({ conversationId }: ChatScreenProps) {
           {messageError[conversationId] && <Button className="ml-2" onClick={() => void handleSelect({ id: conversationId }).catch(() => undefined)} type="button" variant="link">Thử lại</Button>}
         </div>
       ) : (
-        <NewConversationPanel />
+        <NewConversationPanel
+          errorMessage={creationError}
+          initialMessage={restoredDraft}
+          onBeforeSend={beginFirstMessage}
+          onSendFailed={failFirstMessage}
+        />
       )}
     </main>
   );

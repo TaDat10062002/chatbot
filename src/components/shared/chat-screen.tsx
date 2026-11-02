@@ -3,11 +3,11 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { UIEvent } from "react";
 import { useChat } from "@/src/features/chat/hooks/use-chat";
-import ActiveConversationPanel from "./active-conversation-panel";
+import ActiveConversationPanel from "@/src/features/chat/components/active-conversation-panel";
 import ChatComposer from "./chat-composer";
-import ChatHeader from "./chat-header";
-import NewConversationPanel from "./new-conversation-panel";
-import ScrollBottomButton from "./scroll-bottom-button";
+import ChatHeader from "@/src/features/chat/components/chat-header";
+import NewConversationPanel from "@/src/features/chat/components/new-conversation-panel";
+import ScrollBottomButton from "@/src/features/chat/components/scroll-bottom-button";
 import { Button } from "@/src/components/ui/button";
 import type { ChatConversation } from "@/src/features/chat/types";
 

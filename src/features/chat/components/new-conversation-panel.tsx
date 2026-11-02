@@ -1,4 +1,4 @@
-import ChatComposer from "./chat-composer";
+import ChatComposer from "@/src/components/shared/chat-composer";
 
 const promptSuggestions = [
   "Server Component và Client Component khác nhau thế nào?",

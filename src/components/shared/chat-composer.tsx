@@ -4,7 +4,7 @@ import { useChat } from "@/src/features/chat/hooks/use-chat";
 import { Button } from "@/src/components/ui/button";
 import { Textarea } from "@/src/components/ui/textarea";
 import { ArrowUp } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn } from "@/src/lib/utils";
 import {
   useEffect,
   useRef,

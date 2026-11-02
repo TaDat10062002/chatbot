@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import ChatLayout from "@/src/components/layout/chat-layout";
+import ChatLayout from "@/src/components/shared/chat-layout";
 
 interface ChatRouteLayoutProps {
   children: ReactNode;

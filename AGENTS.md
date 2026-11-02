@@ -2,9 +2,10 @@
 
 This project uses shadcn/ui with Tailwind CSS v4 as its UI component system.
 
-Generated shadcn primitives live in `components/ui`. Application-specific
-components live in `src/components` and should compose the primitives from
-`components/ui` whenever possible.
+Generated shadcn primitives live in `src/components/ui`. Application components
+used in more than one place live in `src/components/shared`; single-use feature
+components live in their feature directory. They should compose primitives from
+`src/components/ui` whenever possible.
 
 ## Core UI Rules
 
@@ -22,7 +23,7 @@ components live in `src/components` and should compose the primitives from
    whenever a suitable primitive exists.
 6. Use Tailwind CSS primarily for layout, spacing, responsive behavior,
    sizing, positioning, and application-specific presentation.
-7. Use the shared `cn()` helper from `@/lib/utils` when combining conditional
+7. Use the shared `cn()` helper from `@/src/lib/utils` when combining conditional
    or caller-provided class names.
 8. Keep theme values in the CSS variables defined in
    `src/app/globals.css`; prefer semantic tokens such as
@@ -42,17 +43,17 @@ components live in `src/components` and should compose the primitives from
 
 ## Component Boundaries
 
-Generic reusable primitives belong in `components/ui` and should normally be
+Generic reusable primitives belong in `src/components/ui` and should normally be
 generated or adapted from shadcn/ui.
 
-Application components belong in `src/components`, for example:
+Application components used in multiple places belong in `src/components/shared`.
+Keep components used only by one feature in that feature's `components` directory.
+Examples of shared application components:
 
 - `ChatLayout`
-- `ChatSidebar`
-- `ChatMessage`
+- `ChatScreen`
 - `ChatComposer`
-- `ConversationList`
-- `MessageActions`
+- `ChatSidebarContent`
 
 Do not create generic wrappers such as `CustomButton` or `BaseCard` unless the
 wrapper adds meaningful shared behavior, domain semantics, or project-wide

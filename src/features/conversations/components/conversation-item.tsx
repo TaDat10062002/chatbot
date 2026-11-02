@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { Check, Pencil, Trash2, X } from "lucide-react";
 import { Button } from "@/src/components/ui/button";
 import { Textarea } from "@/src/components/ui/textarea";
-import { cn } from "@/lib/utils";
+import { cn } from "@/src/lib/utils";
 
 interface Props {
   id: string;

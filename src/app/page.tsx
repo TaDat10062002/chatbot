@@ -1,5 +1,5 @@
-import ChatLayout from "../components/layout/chat-layout";
-import ChatScreen from "@/src/features/chat/components/chat-screen";
+import ChatLayout from "@/src/components/shared/chat-layout";
+import ChatScreen from "@/src/components/shared/chat-screen";
 
 export default async function Home() {
   return (

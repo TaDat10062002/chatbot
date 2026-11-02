@@ -10,7 +10,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/src/components/ui/sheet";
-import { ChatSidebarContent } from "./chat-side-bar";
+import { ChatSidebarContent } from "@/src/components/shared/chat-sidebar-content";
 
 export default function MobileChatSidebar() {
   const [open, setOpen] = useState(false);

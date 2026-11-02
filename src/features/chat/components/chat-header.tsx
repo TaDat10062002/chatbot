@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/src/components/ui/button";
-import { Bot, PanelLeft } from "lucide-react";
+import { PanelLeft, Sparkles } from "lucide-react";
 import MobileChatSidebar from "@/src/features/conversations/components/mobile-chat-sidebar";
 import { useSideBar } from "@/src/context/sidebar";
 
@@ -27,9 +27,9 @@ export default function ChatHeader({ title }: { title?: string }) {
       </div>
       <div
         aria-hidden="true"
-        className="hidden size-8 items-center justify-center rounded-lg bg-muted text-muted-foreground sm:flex"
+        className="hidden size-8 items-center justify-center rounded-lg bg-primary/10 text-primary ring-1 ring-primary/15 sm:flex"
       >
-        <Bot className="size-4" />
+        <Sparkles className="size-4" />
       </div>
       <div className="min-w-0 leading-tight">
         <p className="truncate text-sm font-semibold text-foreground">

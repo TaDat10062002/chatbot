@@ -1,4 +1,5 @@
 import ChatComposer from "@/src/components/shared/chat-composer";
+import { Sparkles } from "lucide-react";
 
 const promptSuggestions = [
   "Server Component và Client Component khác nhau thế nào?",
@@ -25,14 +26,11 @@ export default function NewConversationPanel({
   return (
     <section
       aria-label="Khu vực trò chuyện mới"
-      className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center gap-7 px-4 py-8 sm:px-6 lg:px-8"
+      className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center gap-7 px-4 py-8 sm:px-6 lg:px-8"
     >
       <div className="text-center">
-        <span className="mx-auto flex size-12 items-center justify-center rounded-xl bg-muted text-muted-foreground ring-1 ring-border">
-          <span
-            aria-hidden="true"
-            className="size-2.5 rounded-full bg-primary"
-          />
+        <span className="mx-auto flex size-12 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/15">
+          <Sparkles aria-hidden="true" className="size-5" />
         </span>
         <p className="mt-5 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
           AI Assistant
@@ -44,7 +42,7 @@ export default function NewConversationPanel({
           Hãy bắt đầu bằng một câu hỏi hoặc chia sẻ điều bạn đang quan tâm.
         </p>
       </div>
-      <div className="w-full max-w-2xl">
+      <div className="w-full max-w-3xl">
         <ChatComposer
           compact
           errorMessage={errorMessage}

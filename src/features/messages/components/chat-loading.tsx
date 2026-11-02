@@ -1,4 +1,4 @@
-import { Bot } from "lucide-react";
+import { Sparkles } from "lucide-react";
 
 interface ChatLoadingProps {
   showIcon?: boolean;
@@ -9,28 +9,30 @@ export default function ChatLoading({
 }: ChatLoadingProps) {
   return (
     <div
-      className="flex items-center gap-2 px-1 py-1 text-xs"
+      className="flex min-h-11 items-center gap-3 py-1 text-sm"
       aria-live="polite"
       role="status"
     >
       {showIcon && (
         <span
           aria-hidden="true"
-          className="flex size-6 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground ring-1 ring-border"
+          className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary ring-1 ring-primary/15"
         >
-          <Bot className="size-3" />
+          <Sparkles className="size-4" />
         </span>
       )}
 
-      <span className="font-medium text-muted-foreground">
-        Đang suy nghĩ
+      <span className="flex min-w-0 flex-col gap-2 py-0.5">
+        <span className="w-fit animate-[shimmer_2s_linear_infinite] bg-linear-to-r from-muted-foreground via-primary to-muted-foreground bg-[length:200%_100%] bg-clip-text font-medium text-transparent motion-reduce:animate-none motion-reduce:bg-none motion-reduce:text-muted-foreground">
+          Đang suy nghĩ
+        </span>
+        <span
+          aria-hidden="true"
+          className="block h-1.5 w-28 overflow-hidden rounded-full bg-primary/10"
+        >
+          <span className="block h-full w-full animate-[shimmer_1.8s_linear_infinite] bg-linear-to-r from-transparent via-primary/60 to-transparent bg-[length:200%_100%] motion-reduce:animate-none motion-reduce:bg-primary/40" />
+        </span>
       </span>
-      <span className="flex items-center gap-0.5" aria-hidden="true">
-        <span className="size-1 animate-bounce rounded-full bg-muted-foreground/70 [animation-delay:0ms] [animation-duration:900ms] motion-reduce:animate-none" />
-        <span className="size-1 animate-bounce rounded-full bg-muted-foreground/70 [animation-delay:150ms] [animation-duration:900ms] motion-reduce:animate-none" />
-        <span className="size-1 animate-bounce rounded-full bg-muted-foreground/70 [animation-delay:300ms] [animation-duration:900ms] motion-reduce:animate-none" />
-      </span>
-      <span className="sr-only">AI đang suy nghĩ và streaming phản hồi</span>
     </div>
   );
 }

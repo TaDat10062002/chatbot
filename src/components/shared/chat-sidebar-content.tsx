@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, type UIEvent } from "react";
 import { Button } from "@/src/components/ui/button";
-import { Bot, PanelLeft, SquarePen } from "lucide-react";
+import { PanelLeft, Sparkles, SquarePen } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useSideBar } from "@/src/context/sidebar";
@@ -60,7 +60,7 @@ export function ChatSidebarContent({
           href="/"
         >
           <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <Bot aria-hidden="true" className="size-4" />
+            <Sparkles aria-hidden="true" className="size-4" />
           </span>
           <span className="truncate">
             AI{" "}

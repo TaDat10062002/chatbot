@@ -1,10 +1,10 @@
 import { Skeleton } from "@/src/components/ui/skeleton";
 
-const shimmer = "animate-pulse motion-reduce:animate-none";
+const shimmer = "bg-linear-to-r from-neutral-200 from-35% via-neutral-50 via-50% to-neutral-200 to-65% bg-[length:220%_100%] animate-[shimmer_1.4s_linear_infinite] dark:from-neutral-800 dark:via-neutral-600 dark:to-neutral-800 motion-reduce:animate-none";
 
 export default function MessageHistorySkeleton() {
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-7 px-4 py-8 sm:px-6 sm:py-10" role="status" aria-label="Đang tải tin nhắn">
+    <div className="mx-auto w-full max-w-4xl space-y-8 px-4 py-8 sm:space-y-10 sm:px-6 sm:py-10 lg:px-8" role="status" aria-label="Đang tải tin nhắn">
       <span className="sr-only">Đang tải tin nhắn...</span>
       <div aria-hidden="true" className="flex justify-end">
         <Skeleton className={`${shimmer} h-12 w-3/5 max-w-sm rounded-xl`} />

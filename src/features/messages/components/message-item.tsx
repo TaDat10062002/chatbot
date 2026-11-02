@@ -2,12 +2,12 @@
 
 import { useEffect, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from "react";
 import {
-  Astroid,
   CircleAlert,
   Info,
   LoaderCircle,
   Pencil,
   RotateCcw,
+  Sparkles,
 } from "lucide-react";
 import { Button } from "@/src/components/ui/button";
 import { Card } from "@/src/components/ui/card";
@@ -144,9 +144,9 @@ export default function MessageItem({
       {!isUser && (
         <span
           aria-hidden="true"
-          className="mt-1 flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground ring-1 ring-border"
+          className="mt-1 flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary ring-1 ring-primary/15"
         >
-          <Astroid className="size-4" />
+          <Sparkles className="size-4" />
         </span>
       )}
 

@@ -56,6 +56,9 @@ export default function ChatScreen({ conversationId }: ChatScreenProps) {
   const activeMessages = displayedConversation?.messages;
   const activeMessageStatus = messageStatus[currentConversationId ?? ""];
   const olderStatus = olderMessageStatus[currentConversationId ?? ""];
+  const isStreaming = activeMessages?.some(
+    (message) => message.role === "assistant" && message.status === "streaming",
+  ) ?? false;
 
   function beginFirstMessage(content: string) {
     const id = crypto.randomUUID();
@@ -106,11 +109,11 @@ export default function ChatScreen({ conversationId }: ChatScreenProps) {
 
       hasUserScrolledUpRef.current = false;
       setShowScrollToBottom(false);
-      previousScrollTopRef.current = scrollContainer.scrollTop;
       scrollContainer.scrollTo({
         behavior,
         top: scrollContainer.scrollHeight,
       });
+      previousScrollTopRef.current = scrollContainer.scrollTop;
     },
     [],
   );
@@ -118,6 +121,7 @@ export default function ChatScreen({ conversationId }: ChatScreenProps) {
   const updateUserScrollPosition = (event: UIEvent<HTMLDivElement>): void => {
     const scrollContainer = event.currentTarget;
     const movingUp = scrollContainer.scrollTop < previousScrollTopRef.current - 1;
+    const movingDown = scrollContainer.scrollTop > previousScrollTopRef.current + 1;
     previousScrollTopRef.current = scrollContainer.scrollTop;
     const distanceFromBottom =
       scrollContainer.scrollHeight -
@@ -125,7 +129,8 @@ export default function ChatScreen({ conversationId }: ChatScreenProps) {
       scrollContainer.clientHeight;
     const isAwayFromBottom = distanceFromBottom > 40;
 
-    hasUserScrolledUpRef.current = isAwayFromBottom;
+    if (movingUp && isAwayFromBottom) hasUserScrolledUpRef.current = true;
+    else if (movingDown && !isAwayFromBottom) hasUserScrolledUpRef.current = false;
     setShowScrollToBottom(isAwayFromBottom);
     if (movingUp && scrollContainer.scrollTop <= 120) loadOlder();
   };
@@ -161,18 +166,20 @@ export default function ChatScreen({ conversationId }: ChatScreenProps) {
     }
   }, [currentConversationId, activeMessageStatus, scrollToBottom]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    const shouldFollow = isStreaming || shouldScrollAfterSendRef.current;
+    if (!isStreaming) shouldScrollAfterSendRef.current = false;
     if (
       !activeMessages ||
+      !shouldFollow ||
       hasUserScrolledUpRef.current ||
-      !shouldScrollAfterSendRef.current
+      scrollRestoreRef.current?.conversationId === currentConversationId
     ) {
       return;
     }
 
-    scrollToBottom();
-    shouldScrollAfterSendRef.current = false;
-  }, [activeMessages, scrollToBottom]);
+    scrollToBottom("instant");
+  }, [activeMessages, currentConversationId, isStreaming, scrollToBottom]);
 
   return (
     <main className="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-background">
@@ -226,10 +233,11 @@ export default function ChatScreen({ conversationId }: ChatScreenProps) {
             )}
           </div>
 
-          <div className="mx-auto w-full max-w-3xl shrink-0 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:px-6 sm:pb-6 sm:pt-4 lg:px-8">
+          <div className="mx-auto w-full max-w-4xl shrink-0 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:px-6 sm:pb-6 sm:pt-4 lg:px-8">
             <ChatComposer
               disabled={isCreatingConversation}
               onBeforeSend={() => {
+                hasUserScrolledUpRef.current = false;
                 shouldScrollAfterSendRef.current = true;
               }}
             />

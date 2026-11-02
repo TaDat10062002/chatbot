@@ -16,6 +16,13 @@ interface ApiErrorResponse {
   error?: { message?: string };
 }
 
+export class BackendRequestError extends Error {
+  constructor(message: string, public readonly status: number) {
+    super(message);
+    this.name = "BackendRequestError";
+  }
+}
+
 export async function backendRequest<T>(path: string, init: RequestInit = {}): Promise<ApiResponse<T>> {
   const headers = new Headers(init.headers);
   headers.set("Accept", "application/json");
@@ -31,7 +38,10 @@ export async function backendRequest<T>(path: string, init: RequestInit = {}): P
     | null;
 
   if (!response.ok) {
-    throw new Error(payload?.error?.message ?? `Backend request failed (HTTP ${response.status}).`);
+    throw new BackendRequestError(
+      payload?.error?.message ?? `Backend request failed (HTTP ${response.status}).`,
+      response.status,
+    );
   }
   if (!payload?.success) throw new Error("Backend returned an invalid response.");
   return payload;

@@ -52,19 +52,17 @@ export default function ChatComposer({
   const isDisabled =
     disabled || !message.trim() || sending || assistantMessage?.status === "streaming";
 
-  const showToolbar = !compact || message.includes("\n");
-
   function selectSuggestion(suggestion: string): void {
     setMessage(suggestion);
     messageInputRef.current?.focus();
   }
 
-  const renderSendButton = (positionClassName: string) => (
+  const renderSendButton = (className?: string) => (
     <Button
       aria-label="Gửi tin nhắn"
       className={cn(
-        "size-9 cursor-pointer rounded-full bg-primary text-primary-foreground shadow-none transition-colors hover:bg-primary/90 active:scale-95 disabled:bg-muted disabled:text-muted-foreground disabled:shadow-none motion-reduce:transition-none motion-reduce:active:scale-100",
-        positionClassName,
+        "size-11 shrink-0 cursor-pointer rounded-full bg-primary text-primary-foreground shadow-none transition-colors hover:bg-primary/90 active:scale-95 disabled:bg-muted disabled:text-muted-foreground disabled:shadow-none motion-reduce:transition-none motion-reduce:active:scale-100 sm:size-9",
+        className,
       )}
       disabled={isDisabled}
       size="icon"
@@ -74,9 +72,11 @@ export default function ChatComposer({
     </Button>
   );
 
-  // để cho composer lúc nào cũng autofocus
+  // Avoid opening the mobile keyboard as soon as a conversation loads.
   useEffect(() => {
-    if (!disabled) messageInputRef.current?.focus();
+    if (!disabled && window.matchMedia("(min-width: 640px)").matches) {
+      messageInputRef.current?.focus();
+    }
   }, [disabled]);
 
   async function sendMessage() {
@@ -104,7 +104,8 @@ export default function ChatComposer({
     if (
       event.key !== "Enter" ||
       event.shiftKey ||
-      event.nativeEvent.isComposing
+      event.nativeEvent.isComposing ||
+      window.matchMedia("(max-width: 639px)").matches
     ) {
       return;
     }
@@ -117,10 +118,10 @@ export default function ChatComposer({
     <form onSubmit={handleSubmit}>
       {(errorMessage ?? sendError) && <p className="mb-2 text-sm text-destructive" role="alert">{errorMessage ?? sendError}</p>}
       {compact && suggestions.length > 0 && (
-        <div className="mb-3 grid gap-2 sm:grid-cols-3">
+        <div aria-label="Gợi ý câu hỏi" className="mb-3 hidden gap-2 sm:grid sm:grid-cols-3" role="group">
           {suggestions.map((suggestion) => (
             <Button
-              className="h-auto min-h-12 justify-start whitespace-normal rounded-lg border-border bg-background px-3 py-2.5 text-left text-xs leading-5 text-muted-foreground shadow-none hover:border-primary/40 hover:bg-muted hover:text-foreground"
+              className="h-auto min-h-12 min-w-0 w-full justify-start whitespace-normal rounded-lg border-border bg-background px-3 py-2.5 text-left text-xs leading-5 text-muted-foreground shadow-none hover:border-primary/40 hover:bg-muted hover:text-foreground"
               key={suggestion}
               onClick={() => selectSuggestion(suggestion)}
               type="button"
@@ -134,39 +135,36 @@ export default function ChatComposer({
       <div
         className={cn(
           "relative overflow-hidden border border-border bg-card shadow-[0_12px_28px_-22px_color-mix(in_oklch,var(--foreground)_28%,transparent)] transition-[border-color,box-shadow] focus-within:border-primary/50 focus-within:ring-4 focus-within:ring-primary/10",
-          compact ? "rounded-lg" : "rounded-xl",
+          compact ? "rounded-2xl sm:rounded-lg" : "rounded-2xl sm:rounded-xl",
         )}
       >
-        <div className="relative">
+        <div className={cn("flex min-w-0 items-end gap-2 p-2", !compact && "sm:block sm:p-0")}>
           <Textarea
             aria-label="Nội dung tin nhắn"
             disabled={disabled}
             className={cn(
-              "field-sizing-content max-h-40 resize-none rounded-none border-0 bg-transparent px-4 shadow-none ring-0 outline-none placeholder:text-muted-foreground focus-visible:border-transparent focus-visible:ring-0",
+              "field-sizing-content min-h-11 min-w-0 flex-1 max-h-36 resize-none overflow-y-auto rounded-none border-0 bg-transparent px-3 py-2.5 text-base leading-6 shadow-none ring-0 outline-none placeholder:text-muted-foreground focus-visible:border-transparent focus-visible:ring-0 sm:max-h-40 sm:text-sm",
               compact
-                ? "min-h-12 max-h-40 overflow-y-auto py-3 pr-14 text-sm"
-                : "min-h-20 p-4 pb-3 text-[15px] leading-6 sm:p-5 sm:pb-3",
+                ? "sm:min-h-12 sm:px-4 sm:py-3"
+                : "sm:min-h-20 sm:p-5 sm:pb-3 sm:text-[15px]",
             )}
-            autoFocus
             onChange={(event) => setMessage(event.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="Work with AI"
             ref={messageInputRef}
-            rows={compact ? 1 : undefined}
+            rows={1}
             value={message}
           />
+          {renderSendButton(compact ? undefined : "sm:hidden")}
         </div>
-        {showToolbar && (
-          <div className="relative flex h-12 shrink-0 items-center border-t border-border bg-muted/30 px-3">
-            {!compact && (
-              <p className="text-[11px] text-muted-foreground">
-                Enter để gửi · Shift + Enter để xuống dòng
-              </p>
-            )}
-            {renderSendButton("absolute right-3 bottom-1.5")}
+        {!compact && (
+          <div className="hidden h-12 shrink-0 items-center justify-between border-t border-border bg-muted/30 px-3 sm:flex">
+            <p className="text-[11px] text-muted-foreground">
+              Enter để gửi · Shift + Enter để xuống dòng
+            </p>
+            {renderSendButton()}
           </div>
         )}
-        {!showToolbar && renderSendButton("absolute right-3 bottom-1.5")}
       </div>
     </form>
   );

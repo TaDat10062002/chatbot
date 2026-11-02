@@ -11,6 +11,7 @@ interface MessagesState {
   byConversationId: Record<string, Message[]>;
   status: Record<string, LoadStatus>;
   error: Record<string, string | null>;
+  notFound: Record<string, boolean>;
   cursor: Record<string, string | null>;
   hasOlder: Record<string, boolean>;
   olderStatus: Record<string, LoadStatus>;
@@ -21,6 +22,7 @@ const initialState: MessagesState = {
   byConversationId: {},
   status: {},
   error: {},
+  notFound: {},
   cursor: {},
   hasOlder: {},
   olderStatus: {},
@@ -44,6 +46,7 @@ const messagesSlice = createSlice({
     messages_started(state, action: PayloadAction<string>) {
       state.status[action.payload] = "loading";
       state.error[action.payload] = null;
+      state.notFound[action.payload] = false;
     },
     messages_received(
       state,
@@ -58,6 +61,7 @@ const messagesSlice = createSlice({
       state.byConversationId[conversationId] = messages;
       state.status[conversationId] = "loaded";
       state.error[conversationId] = null;
+      state.notFound[conversationId] = false;
       state.cursor[conversationId] = nextCursor;
       state.hasOlder[conversationId] = hasMore;
       state.olderStatus[conversationId] = "idle";
@@ -65,10 +69,11 @@ const messagesSlice = createSlice({
     },
     messages_failed(
       state,
-      action: PayloadAction<{ conversationId: string; error: string }>,
+      action: PayloadAction<{ conversationId: string; error: string; notFound?: boolean }>,
     ) {
       state.status[action.payload.conversationId] = "error";
       state.error[action.payload.conversationId] = action.payload.error;
+      state.notFound[action.payload.conversationId] = action.payload.notFound ?? false;
     },
     older_messages_started(state, action: PayloadAction<string>) {
       state.olderStatus[action.payload] = "loading";
@@ -211,6 +216,7 @@ const messagesSlice = createSlice({
       delete state.byConversationId[action.payload];
       delete state.status[action.payload];
       delete state.error[action.payload];
+      delete state.notFound[action.payload];
       delete state.cursor[action.payload];
       delete state.hasOlder[action.payload];
       delete state.olderStatus[action.payload];

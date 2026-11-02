@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
+import { BackendRequestError } from "@/src/lib/backend-api";
 import { store } from "@/src/redux/store";
 import { useAppDispatch, useAppSelector } from "@/src/redux/hook";
 import { conversation_loaded } from "@/src/features/conversations/slice/conversations.slice";
@@ -56,7 +57,11 @@ async function fetchMessages(
         }),
       );
     } catch (error) {
-      dispatch(messages_failed({ conversationId, error: errorText(error) }));
+      dispatch(messages_failed({
+        conversationId,
+        error: errorText(error),
+        notFound: error instanceof BackendRequestError && error.status === 404,
+      }));
       throw error;
     } finally {
       pendingLoads.delete(conversationId);

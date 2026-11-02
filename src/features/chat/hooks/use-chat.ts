@@ -42,6 +42,7 @@ export function useChat() {
   const {
     status: messageStatus,
     error: messageError,
+    notFound: messageNotFound,
     cursor: messageCursor,
     hasOlder: hasOlderMessages,
     olderStatus: olderMessageStatus,
@@ -309,6 +310,7 @@ export function useChat() {
     activeConversationId,
     messageStatus,
     messageError,
+    messageNotFound,
     messageCursor,
     hasOlderMessages,
     olderMessageStatus,

@@ -12,6 +12,7 @@ import { Button } from "@/src/components/ui/button";
 import { LoaderCircle } from "lucide-react";
 import MessageHistorySkeleton from "@/src/features/messages/components/message-history-skeleton";
 import type { ChatConversation } from "@/src/features/chat/types";
+import { z } from "zod";
 
 interface ChatScreenProps {
   conversationId?: string;
@@ -33,15 +34,15 @@ export default function ChatScreen({ conversationId }: ChatScreenProps) {
   const [restoredDraft, setRestoredDraft] = useState("");
   const [creationError, setCreationError] = useState<string | null>(null);
   const {
-    conversations, activeConversationId, messageStatus, messageError,
+    conversations, activeConversationId, messageStatus, messageError, messageNotFound,
     hasOlderMessages, olderMessageStatus, olderMessageError,
     handleRetry, handleEdit, handleSelect, handleCreate, loadOlderMessages,
   } = useChat();
 
   useEffect(() => {
-    if (conversationId) {
+    if (conversationId && z.uuid().safeParse(conversationId).success) {
       void handleSelect({ id: conversationId }).catch(() => undefined);
-    } else {
+    } else if (!conversationId) {
       handleCreate(false);
     }
   }, [conversationId, handleSelect, handleCreate]);
@@ -51,7 +52,11 @@ export default function ChatScreen({ conversationId }: ChatScreenProps) {
   );
   const isCreatingConversation = !conversationId && !activeConversation && Boolean(pendingConversation);
   const displayedConversation = activeConversation ?? (!conversationId ? pendingConversation : null);
-  const conversationTitle = displayedConversation?.title;
+  const isConversationNotFound = Boolean(
+    conversationId &&
+    (!z.uuid().safeParse(conversationId).success || messageNotFound[conversationId]),
+  );
+  const conversationTitle = isConversationNotFound ? undefined : displayedConversation?.title;
   const currentConversationId = displayedConversation?.id;
   const activeMessages = displayedConversation?.messages;
   const activeMessageStatus = messageStatus[currentConversationId ?? ""];
@@ -185,7 +190,14 @@ export default function ChatScreen({ conversationId }: ChatScreenProps) {
     <main className="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-background">
       <ChatHeader title={conversationTitle} />
 
-      {displayedConversation ? (
+      {isConversationNotFound ? (
+        <ActiveConversationPanel
+          conversation={null}
+          notFound
+          onRetry={handleRetry}
+          onEdit={handleEdit}
+        />
+      ) : displayedConversation ? (
         <>
           <div className="relative min-h-0 flex-1">
             <div

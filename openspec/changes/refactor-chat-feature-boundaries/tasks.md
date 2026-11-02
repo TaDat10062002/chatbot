@@ -16,12 +16,12 @@
 
 ## 4. Kiểm tra tích hợp
 
-- [ ] 4.1 Chạy `npm run lint`, `npm run build` và xem lại diff. Xác nhận không đổi route, hợp đồng API, dependency, nội dung giao diện hoặc mã không liên quan.
+- [x] 4.1 Chạy `npm run lint`, `npm run build` và xem lại diff. Xác nhận không đổi route, hợp đồng API, dependency, nội dung giao diện hoặc mã không liên quan.
 - [ ] 4.2 Kiểm tra các luồng hiện có của chat, lịch sử hội thoại và lịch sử tin nhắn trên frontend đang chạy, gồm cả trường hợp lỗi và phản hồi đến muộn. Xác nhận hành vi quan sát được vẫn như cũ.
 
 ## Ghi chú kiểm tra
 
-- `npx tsc --noEmit`, `npx eslint src` và `git diff --check` đều đạt.
-- `npm run lint` còn lỗi `require()` trong các script có sẵn dưới `.agents/skills`; lint riêng `src` đạt.
-- `npm run build` chưa hoàn tất vì môi trường không truy cập được Google Fonts để tải Geist và Geist Mono.
-- Chưa chạy kiểm thử các luồng trên frontend đang hoạt động.
+- `npx tsc --noEmit`, `npm run lint`, `npm run build` và `git diff --check` đều đạt.
+- ESLint bỏ qua `.agents/` (script công cụ ngoài ứng dụng); Geist được dùng từ asset cục bộ để build không phụ thuộc Google Fonts.
+- Nút thử lại lịch sử hội thoại tiếp tục từ cursor của trang bị lỗi, thay vì tải lại trang đầu.
+- Chưa kiểm thử tương tác toàn bộ luồng chat, lỗi và phản hồi đến muộn trên frontend đang hoạt động; mục 4.2 còn mở.

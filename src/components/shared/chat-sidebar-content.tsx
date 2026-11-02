@@ -24,7 +24,7 @@ export function ChatSidebarContent({
   const router = useRouter();
   const { handleCreate, handleSelect } = useChat();
   const {
-    activeConversationId, conversations, listStatus, listError,
+    activeConversationId, conversations, listStatus, listError, listPagesLoaded,
     hasMore, loadPage, refresh, rename, remove,
   } = useConversationHistory();
   const selectedConversationId = params.id ?? activeConversationId;
@@ -100,7 +100,7 @@ export function ChatSidebarContent({
         />
         {listStatus === "loading" && <p className="px-3 py-2 text-xs text-muted-foreground" role="status">Đang tải hội thoại...</p>}
         {listError && <p className="px-3 py-2 text-xs text-destructive" role="alert">{listError}</p>}
-        {listError && <Button className="mt-2 w-full" onClick={() => void (listStatus === "error" ? loadPage(true) : refresh())} variant="ghost">Thử lại</Button>}
+        {listError && <Button className="mt-2 w-full" onClick={() => void (listStatus === "error" ? loadPage(listPagesLoaded === 0) : refresh())} variant="ghost">Thử lại</Button>}
         {listStatus === "loaded" && hasMore && <Button className="mt-2 w-full" onClick={() => void loadPage(false)} variant="ghost">Tải thêm hội thoại</Button>}
       </nav>
     </div>

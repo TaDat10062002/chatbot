@@ -101,7 +101,8 @@ const conversationsSlice = createSlice({
       state.listError = action.payload;
     },
     list_refresh_failed(state, action: PayloadAction<string>) {
-      if (state.listStatus === "loading") state.listStatus = "error";
+      if (state.listStatus === "loading")
+        state.listStatus = state.listPagesLoaded > 0 ? "loaded" : "error";
       state.listError = action.payload;
     },
     conversation_added(state, action: PayloadAction<Conversation>) {

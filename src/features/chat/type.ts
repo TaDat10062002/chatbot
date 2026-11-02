@@ -7,8 +7,7 @@ export type MessageStatus =
   | "failed"
   | "idle"
   | "submitted"
-  | "streaming"
-  | "cancelled";
+  | "streaming";
 
 export interface Message {
   id: string;
@@ -30,24 +29,4 @@ export interface Conversation {
   messages: Message[];
   createdAt: string;
   updatedAt: string;
-}
-
-export interface ChatApiData {
-  status: "success";
-  answer: string;
-  responseId: string;
-}
-
-export interface ChatApiResponse {
-  success: true;
-  data: ChatApiData;
-}
-
-export interface ChatApiErrorResponse {
-  success: false;
-  error: {
-    code?: string;
-    error?: string;
-    message: string;
-  };
 }

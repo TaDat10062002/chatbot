@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import ChatScreen from "@/src/components/chat/chat-screen";
+import ChatScreen from "@/src/features/chat/components/chat-screen";
 
 export default function NewChatPage(): ReactNode {
   return <ChatScreen />;

@@ -88,3 +88,14 @@ For architecture, refactoring, or implementation suggestions, provide a
 proposed plan and wait for the user's explicit approval before modifying
 files. Do not implement based solely on a question asking whether an approach
 should be used.
+
+## Chat Feature Context
+
+Before changing chat or conversation behavior, read the current contracts in
+`openspec/specs/chat-interactions/spec.md`,
+`openspec/specs/conversation-history/spec.md`, and
+`openspec/specs/conversation-messages/spec.md`. The implementation decisions
+and endpoint map are recorded in
+`openspec/changes/archive/2026-11-02-persist-chat-conversations-frontend/design.md`.
+The conversation-list refresh after chat activity is recorded in
+`openspec/changes/archive/2026-11-02-refresh-conversation-list-after-chat-activity/design.md`.

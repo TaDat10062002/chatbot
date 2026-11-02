@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import ChatSideBar from "./chat-side-bar";
+import ChatSideBar from "@/src/features/conversations/components/chat-side-bar";
 import SideBarProvider from "@/src/context/sidebar";
 
 interface ChatLayoutProps {

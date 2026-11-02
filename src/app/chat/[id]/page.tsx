@@ -1,4 +1,4 @@
-import ChatScreen from "@/src/components/chat/chat-screen";
+import ChatScreen from "@/src/features/chat/components/chat-screen";
 
 interface CurrentChatPageProps {
   params: Promise<{ id: string }>;

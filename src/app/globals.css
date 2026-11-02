@@ -29,6 +29,16 @@
   scrollbar-color: rgba(120, 120, 120, 0.28) transparent;
 }
 
+.sidebar-scrollbar-hidden,
+.message-edit-scrollbar-hidden {
+  scrollbar-width: none;
+}
+
+.sidebar-scrollbar-hidden::-webkit-scrollbar,
+.message-edit-scrollbar-hidden::-webkit-scrollbar {
+  display: none;
+}
+
 @keyframes sidebar-title-marquee {
   from {
     transform: translateX(0%);
@@ -64,6 +74,11 @@
   100% {
     background-position: -200% 0;
   }
+}
+.sidebar-skeleton {
+  background-image: linear-gradient(90deg, var(--sidebar-accent) 0%, var(--muted) 50%, var(--sidebar-accent) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s linear infinite;
 }
 /* ---break---  */
 @theme inline {

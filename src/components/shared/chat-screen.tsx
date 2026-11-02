@@ -9,6 +9,8 @@ import ChatHeader from "@/src/features/chat/components/chat-header";
 import NewConversationPanel from "@/src/features/chat/components/new-conversation-panel";
 import ScrollBottomButton from "@/src/features/chat/components/scroll-bottom-button";
 import { Button } from "@/src/components/ui/button";
+import { LoaderCircle } from "lucide-react";
+import MessageHistorySkeleton from "@/src/features/messages/components/message-history-skeleton";
 import type { ChatConversation } from "@/src/features/chat/types";
 
 interface ChatScreenProps {
@@ -185,8 +187,8 @@ export default function ChatScreen({ conversationId }: ChatScreenProps) {
               className="h-full overscroll-contain overflow-y-auto scroll-smooth"
               onScroll={updateUserScrollPosition}
             >
-              {messageStatus[displayedConversation.id] === "loading" && displayedConversation.messages.length === 0 && (
-                <p className="px-4 py-8 text-sm text-muted-foreground" role="status">Đang tải tin nhắn...</p>
+              {activeMessageStatus !== "loaded" && displayedConversation.messages.length === 0 && !messageError[displayedConversation.id] && (
+                <MessageHistorySkeleton />
               )}
               {messageError[displayedConversation.id] && (
                 <div className="px-4 py-4 text-sm text-destructive" role="alert">
@@ -195,13 +197,14 @@ export default function ChatScreen({ conversationId }: ChatScreenProps) {
                 </div>
               )}
               {hasOlderMessages[displayedConversation.id] && (
-                <div className="flex justify-center px-4 pt-4">
+                <div className="flex justify-center px-4 pt-4" role={olderMessageStatus[displayedConversation.id] === "loading" ? "status" : undefined}>
                   <Button
                     disabled={olderMessageStatus[displayedConversation.id] === "loading"}
                     onClick={loadOlder}
                     type="button"
                     variant="ghost"
                   >
+                    {olderMessageStatus[displayedConversation.id] === "loading" && <LoaderCircle aria-hidden="true" className="animate-spin" />}
                     {olderMessageStatus[displayedConversation.id] === "loading" ? "Đang tải tin nhắn cũ..." : "Tải tin nhắn cũ"}
                   </Button>
                 </div>
@@ -233,10 +236,12 @@ export default function ChatScreen({ conversationId }: ChatScreenProps) {
           </div>
         </>
       ) : conversationId ? (
-        <div className="px-6 py-8 text-sm text-muted-foreground" role="status">
-          {messageError[conversationId] ?? "Đang tải hội thoại..."}
-          {messageError[conversationId] && <Button className="ml-2" onClick={() => void handleSelect({ id: conversationId }).catch(() => undefined)} type="button" variant="link">Thử lại</Button>}
-        </div>
+        messageError[conversationId] ? (
+          <div className="px-6 py-8 text-sm text-destructive" role="alert">
+            {messageError[conversationId]}
+            <Button className="ml-2" onClick={() => void handleSelect({ id: conversationId }).catch(() => undefined)} type="button" variant="link">Thử lại</Button>
+          </div>
+        ) : <MessageHistorySkeleton />
       ) : (
         <NewConversationPanel
           errorMessage={creationError}

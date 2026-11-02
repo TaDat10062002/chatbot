@@ -81,24 +81,26 @@ export function ChatSidebarContent({
         )}
       </div>
 
-      <nav aria-label="Lịch sử chat" className="min-h-0 flex-1 overflow-y-auto" onScroll={handleScroll}>
-        <Button
-          className="h-10 w-full justify-start rounded-lg bg-primary px-3 font-medium text-primary-foreground shadow-none hover:bg-primary/90"
-          onClick={handleCreateConversation}
-          variant="default"
-        >
-          <SquarePen />
-          Chat mới
-        </Button>
+      <Button
+        className="h-10 w-full justify-start rounded-lg bg-primary px-3 font-medium text-primary-foreground shadow-none hover:bg-primary/90"
+        onClick={handleCreateConversation}
+        variant="default"
+      >
+        <SquarePen />
+        Chat mới
+      </Button>
+
+      <nav aria-label="Lịch sử chat" className="sidebar-scrollbar-hidden min-h-0 flex-1 overflow-y-auto" onScroll={handleScroll}>
         <ConversationList
           activeConversationId={selectedConversationId}
           conversations={conversations}
           onSelect={handleConversationSelect}
           onRename={rename}
           onDelete={remove}
-          isLoading={listStatus === "loading"}
+          isLoading={listStatus === "loading" && listPagesLoaded === 0}
+          showEmpty={listStatus === "loaded"}
         />
-        {listStatus === "loading" && <p className="px-3 py-2 text-xs text-muted-foreground" role="status">Đang tải hội thoại...</p>}
+        {listStatus === "loading" && listPagesLoaded > 0 && <p className="px-3 py-2 text-xs text-muted-foreground" role="status">Đang tải thêm hội thoại...</p>}
         {listError && <p className="px-3 py-2 text-xs text-destructive" role="alert">{listError}</p>}
         {listError && <Button className="mt-2 w-full" onClick={() => void (listStatus === "error" ? loadPage(listPagesLoaded === 0) : refresh())} variant="ghost">Thử lại</Button>}
         {listStatus === "loaded" && hasMore && <Button className="mt-2 w-full" onClick={() => void loadPage(false)} variant="ghost">Tải thêm hội thoại</Button>}

@@ -10,8 +10,12 @@ Shows a saved conversation's recent messages and lets users read older messages 
 The system SHALL request the newest 20 messages when a conversation opens and display them in chronological order.
 
 #### Scenario: Open a saved conversation
-- **WHEN** the user opens a saved conversation
+- **WHEN** the user opens a saved conversation whose messages are not yet loaded
 - **THEN** the system requests at most 20 newest messages and displays the oldest of that page first
+
+#### Scenario: Reopen a loaded conversation
+- **WHEN** the user returns to a conversation whose messages are already loaded
+- **THEN** the system displays the cached messages without requesting the newest page again
 
 #### Scenario: Initial request fails
 - **WHEN** the initial message request fails

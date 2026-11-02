@@ -46,6 +46,7 @@ export function useChat() {
     hasOlder: hasOlderMessages,
     olderStatus: olderMessageStatus,
     olderError: olderMessageError,
+    loadMessages,
     refreshMessages,
     loadOlderMessages,
   } = useMessageHistory();
@@ -55,9 +56,9 @@ export function useChat() {
   const handleSelect = useCallback(
     async ({ id }: { id: string }) => {
       dispatch(conversation_selected(id));
-      if (!inFlightConversations.has(id)) await refreshMessages(id);
+      if (!inFlightConversations.has(id)) await loadMessages(id);
     },
-    [dispatch, refreshMessages],
+    [dispatch, loadMessages],
   );
 
   const handleCreate = useCallback(

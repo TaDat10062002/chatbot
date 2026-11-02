@@ -1,4 +1,4 @@
-import type { Conversation } from "@/src/features/chat/type";
+import type { Conversation } from "@/src/features/conversations/types";
 import ConversationItem from "./conversation-item";
 
 interface ConversationListProps {

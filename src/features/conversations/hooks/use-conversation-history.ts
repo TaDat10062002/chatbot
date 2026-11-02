@@ -7,7 +7,8 @@ import { store } from "@/src/redux/store";
 import {
   conversation_deleted, conversation_renamed, list_failed, list_received,
   list_refreshed, list_refresh_failed, list_started,
-} from "@/src/features/chat/slice/chat.slice";
+} from "@/src/features/conversations/slice/conversations.slice";
+import { selectActiveConversationId } from "@/src/features/chat/selectors";
 import { conversationApi } from "../services/conversation-api";
 import { mapConversation } from "../services/conversation-mappers";
 
@@ -44,12 +45,13 @@ export function refreshConversationList(reconcileConversationId?: string): Promi
 export function useConversationHistory() {
   const dispatch = useAppDispatch();
   const router = useRouter();
-  const state = useAppSelector((root) => root.rootReducer.chat);
+  const state = useAppSelector((root) => root.rootReducer.conversations);
+  const activeConversationId = useAppSelector(selectActiveConversationId);
 
   const loadPage = useCallback(async (initial = false): Promise<void> => {
     if (refreshPromise) return refreshPromise;
     if (listPromise) return listPromise;
-    const current = store.getState().rootReducer.chat;
+    const current = store.getState().rootReducer.conversations;
     if (initial && current.listStatus === "loaded") return;
     if (!initial && (!current.hasMore || current.listStatus !== "loaded")) return;
     const cursor = initial ? null : current.nextCursor;
@@ -88,7 +90,7 @@ export function useConversationHistory() {
 
   return {
     conversations: state.conversations,
-    activeConversationId: state.activeConversationId,
+    activeConversationId,
     listStatus: state.listStatus,
     listError: state.listError,
     hasMore: state.hasMore,

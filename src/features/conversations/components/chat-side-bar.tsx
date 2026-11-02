@@ -6,7 +6,7 @@ import { Bot, PanelLeft, SquarePen } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useSideBar } from "@/src/context/sidebar";
-import { useChat } from "@/src/features/chat/hook/use-chat";
+import { useChat } from "@/src/features/chat/hooks/use-chat";
 import { useConversationHistory } from "@/src/features/conversations/hooks/use-conversation-history";
 import ConversationList from "./conversation-list";
 

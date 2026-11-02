@@ -1,8 +1,8 @@
-import type { Conversation } from "@/src/features/chat/type";
-import MessageList from "./message-list";
+import type { ChatConversation } from "@/src/features/chat/types";
+import MessageList from "@/src/features/messages/components/message-list";
 
 interface ActiveConversationPanelProps {
-  conversation: Conversation;
+  conversation: ChatConversation;
   onRetry: (messageId: string) => void;
   onEdit: (messageId: string, content: string) => Promise<void>;
 }

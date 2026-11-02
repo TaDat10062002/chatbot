@@ -1,7 +1,10 @@
-export interface ApiPagination {
-  limit: number;
-  nextCursor: string | null;
-  hasMore: boolean;
+import type { ApiPagination } from "@/src/lib/backend-api";
+
+export interface Conversation {
+  id: string;
+  title: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface ConversationRecord {
@@ -11,24 +14,7 @@ export interface ConversationRecord {
   updated_at: string;
 }
 
-export interface MessageRecord {
-  id: string;
-  conversation_id: string;
-  role: "user" | "assistant";
-  content: string;
-  status: "processing" | "completed" | "failed" | null;
-  reply_to_message_id: string | null;
-  retry_time: number | null;
-  created_at: string;
-  updated_at: string;
-}
-
 export interface ConversationPage {
   data: ConversationRecord[];
-  pagination: ApiPagination;
-}
-
-export interface MessagePage {
-  data: MessageRecord[];
   pagination: ApiPagination;
 }

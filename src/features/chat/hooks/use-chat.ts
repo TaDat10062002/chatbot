@@ -5,97 +5,46 @@ import { useRouter } from "next/navigation";
 import { useAppDispatch, useAppSelector } from "@/src/redux/hook";
 import { store } from "@/src/redux/store";
 import {
-  assistant_completed, assistant_delta, assistant_failed, assistant_retry_started, assistant_started,
   conversation_activity_finished, conversation_activity_rejected, conversation_activity_started,
-  conversation_added, conversation_loaded, conversation_selected, message_edit_started, messages_failed,
-  messages_received, messages_started, older_messages_failed, older_messages_received,
-  older_messages_started, start_new_conversation, user_message_added,
-} from "@/src/features/chat/slice/chat.slice";
+  conversation_added,
+} from "@/src/features/conversations/slice/conversations.slice";
+import {
+  assistant_completed, assistant_delta, assistant_failed, assistant_retry_started, assistant_started,
+  message_edit_started, user_message_added,
+} from "@/src/features/messages/slice/messages.slice";
+import { conversation_selected, start_new_conversation } from "../slice/chat.slice";
+import { selectChatConversations } from "../selectors";
 import { conversationApi } from "@/src/features/conversations/services/conversation-api";
 import { refreshConversationList } from "@/src/features/conversations/hooks/use-conversation-history";
-import { mapConversation, mapMessage } from "@/src/features/conversations/services/conversation-mappers";
+import { useMessageHistory } from "@/src/features/messages/hooks/use-message-history";
 import { streamChatRequest } from "../services/chat-api";
-import type { Message } from "../type";
+import type { Message } from "@/src/features/messages/types";
 
-const pendingLoads = new Map<string, Promise<void>>();
-const pendingOlderLoads = new Map<string, Promise<boolean>>();
 const inFlightConversations = new Set<string>();
 const errorText = (error: unknown) => error instanceof Error ? error.message : "Yêu cầu thất bại.";
-
-async function fetchMessages(conversationId: string, dispatch: ReturnType<typeof useAppDispatch>, force = false) {
-  const pending = pendingLoads.get(conversationId);
-  if (pending) return pending;
-  const current = store.getState().rootReducer.chat;
-  if (!force && current.messageStatus[conversationId] === "loaded") return;
-  dispatch(messages_started(conversationId));
-  const promise = (async () => {
-    try {
-      if (!store.getState().rootReducer.chat.conversations.some((item) => item.id === conversationId)) {
-        const record = await conversationApi.get(conversationId);
-        dispatch(conversation_loaded(mapConversation(record)));
-      }
-      const page = await conversationApi.messages(conversationId, 20);
-      dispatch(messages_received({
-        conversationId,
-        messages: page.data.map(mapMessage).reverse(),
-        nextCursor: page.pagination.nextCursor,
-        hasMore: page.pagination.hasMore,
-      }));
-    } catch (error) {
-      dispatch(messages_failed({ conversationId, error: errorText(error) }));
-      throw error;
-    } finally {
-      pendingLoads.delete(conversationId);
-    }
-  })();
-  pendingLoads.set(conversationId, promise);
-  return promise;
-}
-
-async function fetchOlderMessages(conversationId: string, dispatch: ReturnType<typeof useAppDispatch>) {
-  const pending = pendingOlderLoads.get(conversationId);
-  if (pending) return pending;
-  const current = store.getState().rootReducer.chat;
-  const cursor = current.messageCursor[conversationId];
-  if (current.messageStatus[conversationId] !== "loaded" || !current.hasOlderMessages[conversationId] || !cursor) return false;
-  dispatch(older_messages_started(conversationId));
-  const promise = (async () => {
-    try {
-      const page = await conversationApi.messages(conversationId, 20, cursor);
-      dispatch(older_messages_received({
-        conversationId,
-        cursor,
-        messages: page.data.map(mapMessage).reverse(),
-        nextCursor: page.pagination.nextCursor,
-        hasMore: page.pagination.hasMore,
-      }));
-      return store.getState().rootReducer.chat.olderMessageStatus[conversationId] === "loaded";
-    } catch (error) {
-      dispatch(older_messages_failed({ conversationId, cursor, error: errorText(error) }));
-      throw error;
-    } finally {
-      pendingOlderLoads.delete(conversationId);
-    }
-  })();
-  pendingOlderLoads.set(conversationId, promise);
-  return promise;
-}
 
 export function useChat() {
   const dispatch = useAppDispatch();
   const router = useRouter();
   const state = useAppSelector((root) => root.rootReducer.chat);
+  const conversations = useAppSelector(selectChatConversations);
+  const {
+    status: messageStatus,
+    error: messageError,
+    cursor: messageCursor,
+    hasOlder: hasOlderMessages,
+    olderStatus: olderMessageStatus,
+    olderError: olderMessageError,
+    refreshMessages,
+    loadOlderMessages,
+  } = useMessageHistory();
   const [sendError, setSendError] = useState<string | null>(null);
-  const { conversations, activeConversationId } = state;
+  const { activeConversationId } = state;
 
   const handleSelect = useCallback(async ({ id }: { id: string }) => {
     dispatch(conversation_selected(id));
-    if (!inFlightConversations.has(id)) await fetchMessages(id, dispatch, true);
-  }, [dispatch]);
-
-  const loadOlderMessages = useCallback(async (id: string) => {
-    return fetchOlderMessages(id, dispatch);
-  }, [dispatch]);
+    if (!inFlightConversations.has(id)) await refreshMessages(id);
+  }, [dispatch, refreshMessages]);
 
   const handleCreate = useCallback((navigate = true) => {
     dispatch(start_new_conversation());
@@ -115,7 +64,7 @@ export function useChat() {
         id = created.id;
         const now = new Date().toISOString();
         dispatch(conversation_added({
-          id, title: created.title, messages: [], createdAt: now, updatedAt: now,
+          id, title: created.title, createdAt: now, updatedAt: now,
         }));
         void refreshConversationList();
         router.push(`/chat/${id}`);
@@ -150,7 +99,7 @@ export function useChat() {
       } finally {
         inFlightConversations.delete(id);
         await Promise.all([
-          fetchMessages(id, dispatch, true).catch(() => undefined),
+          refreshMessages(id).catch(() => undefined),
           refreshConversationList(id),
         ]);
         dispatch(conversation_activity_finished(id));
@@ -159,7 +108,7 @@ export function useChat() {
       setSendError(errorText(error));
       if (!id) throw error;
     }
-  }, [dispatch, router]);
+  }, [dispatch, refreshMessages, router]);
 
   const handleRetry = useCallback(async (assistantId: string) => {
     const conversationId = store.getState().rootReducer.chat.activeConversationId;
@@ -182,12 +131,12 @@ export function useChat() {
     } finally {
       inFlightConversations.delete(conversationId);
       await Promise.all([
-        fetchMessages(conversationId, dispatch, true).catch(() => undefined),
+        refreshMessages(conversationId).catch(() => undefined),
         refreshConversationList(conversationId),
       ]);
       dispatch(conversation_activity_finished(conversationId));
     }
-  }, [dispatch]);
+  }, [dispatch, refreshMessages]);
 
   const handleEdit = useCallback(async (messageId: string, content: string) => {
     const conversationId = store.getState().rootReducer.chat.activeConversationId;
@@ -216,19 +165,21 @@ export function useChat() {
     } finally {
       inFlightConversations.delete(conversationId);
       await Promise.all([
-        fetchMessages(conversationId, dispatch, true).catch(() => undefined),
+        refreshMessages(conversationId).catch(() => undefined),
         refreshConversationList(conversationId),
       ]);
       dispatch(conversation_activity_finished(conversationId));
     }
-  }, [dispatch]);
+  }, [dispatch, refreshMessages]);
 
   return {
-    conversations, activeConversationId, messageStatus: state.messageStatus,
-    messageError: state.messageError, messageCursor: state.messageCursor,
-    hasOlderMessages: state.hasOlderMessages,
-    olderMessageStatus: state.olderMessageStatus,
-    olderMessageError: state.olderMessageError,
+    conversations, activeConversationId,
+    messageStatus,
+    messageError,
+    messageCursor,
+    hasOlderMessages,
+    olderMessageStatus,
+    olderMessageError,
     sendError, handleCreate, handleSelect, loadOlderMessages,
     handleSend, handleRetry, handleEdit,
   };

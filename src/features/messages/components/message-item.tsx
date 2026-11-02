@@ -4,7 +4,7 @@ import { Astroid, CircleAlert, RotateCcw, Pencil, Check, X } from "lucide-react"
 import { useState } from "react";
 import { Textarea } from "@/src/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import type { Message } from "@/src/features/chat/type";
+import type { Message } from "@/src/features/messages/types";
 import ChatLoading from "./chat-loading";
 
 interface MessageItemProps {

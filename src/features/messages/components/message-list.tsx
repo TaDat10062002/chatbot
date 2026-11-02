@@ -1,4 +1,4 @@
-import type { Message } from "@/src/features/chat/type";
+import type { Message } from "@/src/features/messages/types";
 import MessageItem from "./message-item";
 
 interface MessageListProps {

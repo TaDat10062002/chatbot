@@ -2,14 +2,14 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { UIEvent } from "react";
-import { useChat } from "@/src/features/chat/hook/use-chat";
+import { useChat } from "@/src/features/chat/hooks/use-chat";
 import ActiveConversationPanel from "./active-conversation-panel";
 import ChatComposer from "./chat-composer";
 import ChatHeader from "./chat-header";
 import NewConversationPanel from "./new-conversation-panel";
 import ScrollBottomButton from "./scroll-bottom-button";
 import { Button } from "@/src/components/ui/button";
-import type { Conversation } from "@/src/features/chat/type";
+import type { ChatConversation } from "@/src/features/chat/types";
 
 interface ChatScreenProps {
   conversationId?: string;
@@ -27,7 +27,7 @@ export default function ChatScreen({ conversationId }: ChatScreenProps) {
     scrollTop: number;
   } | null>(null);
   const [showScrollToBottom, setShowScrollToBottom] = useState(false);
-  const [pendingConversation, setPendingConversation] = useState<Conversation | null>(null);
+  const [pendingConversation, setPendingConversation] = useState<ChatConversation | null>(null);
   const [restoredDraft, setRestoredDraft] = useState("");
   const [creationError, setCreationError] = useState<string | null>(null);
   const {

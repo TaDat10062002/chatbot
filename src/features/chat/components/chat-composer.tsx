@@ -1,6 +1,6 @@
 "use client";
 
-import { useChat } from "@/src/features/chat/hook/use-chat";
+import { useChat } from "@/src/features/chat/hooks/use-chat";
 import { Button } from "@/src/components/ui/button";
 import { Textarea } from "@/src/components/ui/textarea";
 import { ArrowUp } from "lucide-react";
